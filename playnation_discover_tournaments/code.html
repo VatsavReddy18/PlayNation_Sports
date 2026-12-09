@@ -1,0 +1,719 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Discover Tournaments | PlayNation</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'lime-accent': '#C8F169',
+        'on-lime-accent': '#143800',
+        'primary-90': '#B7F391',
+        'success': '#1B6E2D',
+        'on-success': '#FFFFFF',
+        'warning': '#8C5000',
+        'on-warning': '#FFFFFF',
+        'light-primary': '#235502',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#3B6E1C',
+        'light-on-primary-container': '#B3EF8D',
+        'light-secondary': '#4F6540',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D1EBBB',
+        'light-on-secondary-container': '#546B45',
+        'light-tertiary': '#7D2B5D',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-background': '#F8FBEF',
+        'light-on-background': '#191D16',
+        'light-surface': '#F8FBEF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F2F5EA',
+        'light-surface-container': '#EDEFE4',
+        'light-surface-container-high': '#E7E9DE',
+        'light-surface-container-highest': '#E1E4D9',
+        'light-on-surface': '#191D16',
+        'light-on-surface-variant': '#42493C',
+        'light-outline': '#6F7567',
+        'light-outline-variant': '#C2C9B8',
+        'dark-primary': '#9CD677',
+        'dark-on-primary': '#143800',
+        'dark-primary-container': '#3B6E1C',
+        'dark-on-primary-container': '#B3EF8D',
+        'dark-surface': '#11140E',
+        'dark-surface-container-low': '#191D16',
+        'dark-surface-container': '#1D211A',
+        'dark-surface-container-high': '#282B24',
+        'dark-on-surface': '#E1E4D9',
+        'dark-on-surface-variant': '#C2C9B8',
+        'dark-outline': '#8C9383',
+        'dark-outline-variant': '#42493C',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Lexend"', 'sans-serif'],
+        'headline': ['"Lexend"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-lg': ['24px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@600;700&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+<meta name="description" content="Discover pickleball-first tournaments and multi-sport events in the PlayNation demo.">
+<link rel="stylesheet" href="/playnation_all_in_one_app/components/baseline.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script type="module" src="/playnation_all_in_one_app/components/playnation-shell.js"></script>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Shared Top App Shell -->
+    <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant">
+      <div class="max-w-7xl mx-auto px-page-margin h-16 flex items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-xl">
+          <a href="/discover" class="flex items-center gap-gutter-sm text-light-primary">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-light-primary text-lime-accent">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">sports_tennis</span>
+            </span>
+            <span class="font-headline text-title-lg text-light-on-surface tracking-tight" data-design-text-token="title-lg">PLAYNATION</span>
+          </a>
+
+          <nav aria-label="Primary" class="hidden md:flex items-center gap-gutter-xs">
+            <a href="/discover" aria-current="page" class="px-gutter-md py-gutter-sm rounded bg-light-secondary-container text-light-primary font-label text-label-lg">
+              <span data-design-text-token="label-lg">Discover</span>
+            </a>
+            <a href="/live" class="px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Live Matches</span>
+            </a>
+            <a href="/rankings" class="px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Rankings</span>
+            </a>
+            <a href="/dashboard" class="px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Dashboard</span>
+            </a>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <div id="nav-auth-slot" class="flex items-center gap-gutter-sm">
+            <a href="/login" class="inline-flex items-center justify-center px-gutter-md py-gutter-sm min-h-[40px] rounded border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container text-light-on-surface font-label text-label-md transition-colors duration-state-change">Login</a>
+            <a href="/signup" class="inline-flex items-center justify-center px-gutter-md py-gutter-sm min-h-[40px] rounded bg-light-secondary-container text-light-primary hover:bg-light-primary hover:text-light-on-primary font-label text-label-md transition-colors duration-state-change">Sign Up</a>
+          </div>
+          <a href="/host" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="hidden sm:inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm min-h-[40px] rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container hover:text-light-on-primary-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_circle</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Host Tournament</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Dark Athletic Hero & Search Band -->
+    <section class="bg-dark-surface text-dark-on-surface border-b border-dark-outline-variant">
+      <div class="max-w-7xl mx-auto px-page-margin py-section grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+        <div class="lg:col-span-7 flex flex-col gap-gutter-md">
+          <div class="inline-flex items-center gap-gutter-sm self-start px-gutter-md py-gutter-xs rounded-full bg-dark-surface-container-high border border-dark-outline-variant">
+            <span class="w-2 h-2 rounded-full bg-lime-accent"></span>
+            <span id="ist-clock-badge" class="font-label text-label-md text-lime-accent" data-design-text-token="label-md">INDIA LIVE CALENDAR · IST</span>
+          </div>
+          <h1 class="font-display text-display-lg-mobile md:text-display-lg text-dark-on-surface text-balance" data-design-text-token="display-lg">
+            Play sanctioned tournaments across India.
+          </h1>
+          <p class="font-body text-body-lg text-dark-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-lg">
+            Real-time upcoming brackets across Bengaluru, Mumbai, New Delhi, Hyderabad, Pune, and Chennai with zero-fee UPI registration.
+          </p>
+
+          <!-- Search Bar -->
+          <form id="search-form" class="mt-gutter-sm flex flex-col sm:flex-row gap-gutter-sm">
+            <div class="relative flex-1">
+              <span class="material-symbols-outlined text-[20px] text-dark-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true">search</span>
+              <input id="search-input" type="search" placeholder="Search Bengaluru, Mumbai, Pickleball, AIPA..." class="w-full pl-10 pr-4 py-gutter-sm min-h-[44px] rounded bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface placeholder:text-dark-on-surface-variant font-body text-body-md focus:border-lime-accent focus:ring-lime-accent">
+            </div>
+            <button type="submit" data-component-id="button-accent" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm min-h-[44px] rounded bg-lime-accent text-on-lime-accent hover:bg-primary-90 transition-colors duration-state-change">
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Filter Events</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Featured Next-Up India Card -->
+        <div class="lg:col-span-5">
+          <article id="featured-card" class="bg-dark-surface-container-low border border-dark-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="px-gutter-sm py-gutter-xs rounded-full bg-lime-accent text-on-lime-accent font-label text-label-sm" data-design-text-token="label-sm">NEXT IN INDIA</span>
+              <span id="feat-dates" class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">THIS WEEKEND</span>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <h2 id="feat-title" class="font-headline text-headline-sm text-dark-on-surface" data-design-text-token="headline-sm">Bengaluru Open Pickleball Championship</h2>
+              <p id="feat-venue" class="font-body text-body-md text-dark-on-surface-variant" data-design-text-token="body-md">Padukone–Dravid Centre for Sports Excellence · Bengaluru, KA</p>
+            </div>
+            <div class="grid grid-cols-3 gap-gutter-sm py-gutter-sm border-y border-dark-outline-variant">
+              <div>
+                <p class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Entry Fee</p>
+                <p class="font-mono text-mono-md text-dark-on-surface tabular-nums" data-design-text-token="mono-md">₹1,200</p>
+              </div>
+              <div>
+                <p class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Divisions</p>
+                <p class="font-mono text-mono-md text-dark-on-surface tabular-nums" data-design-text-token="mono-md">6 Brackets</p>
+              </div>
+              <div>
+                <p class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Spots</p>
+                <p class="font-mono text-mono-md text-lime-accent tabular-nums" data-design-text-token="mono-md">112 / 128</p>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <a href="/tournaments/blr-pickleball-open" class="font-label text-label-lg text-lime-accent hover:underline" data-design-text-token="label-lg">Inspect Divisions</a>
+              <button type="button" onclick="openRegisterModal(&#39;blr-pickleball-open&#39;)" class="px-gutter-md py-gutter-sm rounded bg-lime-accent text-on-lime-accent font-label text-label-lg hover:bg-primary-90 transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">Register via UPI</span>
+              </button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Discovery Workspace -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-page-margin py-gutter-xl flex flex-col gap-gutter-lg">
+
+      <!-- Filter Bar -->
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-md">
+        <div id="sport-filters" class="flex flex-wrap items-center gap-gutter-sm" role="group" aria-label="Filter by sport">
+          <button type="button" data-sport="all" class="sport-pill px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary font-label text-label-md transition-colors duration-state-change">All Sports</button>
+          <button type="button" data-sport="Pickleball" class="sport-pill px-gutter-md py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface-variant hover:bg-light-surface-container-high font-label text-label-md transition-colors duration-state-change">Pickleball</button>
+          <button type="button" data-sport="Tennis" class="sport-pill px-gutter-md py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface-variant hover:bg-light-surface-container-high font-label text-label-md transition-colors duration-state-change">Tennis</button>
+          <button type="button" data-sport="Padel" class="sport-pill px-gutter-md py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface-variant hover:bg-light-surface-container-high font-label text-label-md transition-colors duration-state-change">Padel</button>
+          <button type="button" data-sport="Badminton" class="sport-pill px-gutter-md py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface-variant hover:bg-light-surface-container-high font-label text-label-md transition-colors duration-state-change">Badminton</button>
+          <button type="button" data-sport="Table Tennis" class="sport-pill px-gutter-md py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface-variant hover:bg-light-surface-container-high font-label text-label-md transition-colors duration-state-change">Table Tennis</button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <select id="city-select" aria-label="Filter by Indian city" class="rounded border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md py-gutter-xs px-gutter-md focus:border-light-primary focus:ring-light-primary">
+            <option value="all">All India Cities</option>
+            <option value="Bengaluru">Bengaluru</option>
+            <option value="Mumbai">Mumbai</option>
+            <option value="New Delhi">New Delhi</option>
+            <option value="Hyderabad">Hyderabad</option>
+            <option value="Pune">Pune</option>
+            <option value="Chennai">Chennai</option>
+          </select>
+          <select id="status-select" aria-label="Filter by status" class="rounded border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md py-gutter-xs px-gutter-md focus:border-light-primary focus:ring-light-primary">
+            <option value="all">All Upcoming</option>
+            <option value="OPEN">Open Registration</option>
+            <option value="CLOSING SOON">Closing Soon</option>
+            <option value="LIVE">Live Now</option>
+          </select>
+          <span id="results-count" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums ml-gutter-xs" data-design-text-token="mono-sm">6 events</span>
+        </div>
+      </div>
+
+      <!-- Upcoming India Tournaments Grid -->
+      <div id="tournaments-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch"></div>
+
+      <!-- Empty State -->
+      <div id="empty-state" class="hidden bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-section text-center flex flex-col items-center gap-gutter-md">
+        <span class="material-symbols-outlined text-[40px] text-light-on-surface-variant" aria-hidden="true">event_busy</span>
+        <h3 class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">No upcoming India tournaments match those filters</h3>
+        <p class="font-body text-body-md text-light-on-surface-variant max-w-md" data-design-text-token="body-md">Try clearing your city or sport filter to view all upcoming events.</p>
+        <button type="button" onclick="resetFilters()" class="px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg">
+          <span data-design-text-token="label-lg">Reset Filters</span>
+        </button>
+      </div>
+    </main>
+
+    <!-- Shared Footer -->
+    <footer class="border-t border-light-outline-variant bg-light-surface-container-low mt-auto">
+      <div class="max-w-7xl mx-auto px-page-margin py-gutter-lg flex flex-col sm:flex-row items-center justify-between gap-gutter-md">
+        <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">PLAYNATION India · Zero-Fee UPI Registration &amp; Live Scoring</p>
+        <div class="flex items-center gap-gutter-lg">
+          <a href="/live" class="font-label text-label-md text-light-on-surface-variant hover:text-light-primary">Live Courts</a>
+          <a href="/rankings" class="font-label text-label-md text-light-on-surface-variant hover:text-light-primary">Official Rankings</a>
+          <a href="/dashboard" class="font-label text-label-md text-light-on-surface-variant hover:text-light-primary">Player &amp; Director Portal</a>
+        </div>
+      </div>
+    </footer>
+
+    <!-- UPI Registration & Payment Modal -->
+    <dialog id="register-modal" data-component-id="modal-standard" data-component-type="modal" data-component-variant="standard" aria-labelledby="reg-modal-title" class="w-full max-w-lg rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg text-light-on-surface shadow-xl backdrop:bg-dark-surface/60">
+      <header class="flex items-start justify-between gap-gutter-md pb-gutter-md border-b border-light-outline-variant">
+        <div>
+          <h2 id="reg-modal-title" class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Register &amp; Pay via UPI</h2>
+          <p id="reg-modal-subtitle" class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Instant bracket confirmation with ₹0 gateway fee</p>
+        </div>
+        <button type="button" onclick="document.getElementById(&#39;register-modal&#39;).close()" aria-label="Close dialog" class="inline-flex items-center justify-center w-8 h-8 rounded-full hover:bg-light-surface-container text-light-on-surface-variant">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
+      </header>
+
+      <form id="quick-register-form" class="py-gutter-md flex flex-col gap-gutter-md">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+          <div>
+            <label for="reg-player-name" class="block font-label text-label-md text-light-on-surface mb-gutter-xs">Player Name</label>
+            <input id="reg-player-name" type="text" required class="w-full rounded border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md focus:border-light-primary focus:ring-light-primary">
+          </div>
+          <div>
+            <label for="reg-division" class="block font-label text-label-md text-light-on-surface mb-gutter-xs">Division</label>
+            <select id="reg-division" class="w-full rounded border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md focus:border-light-primary focus:ring-light-primary">
+              <option>Men&#39;s Doubles 4.5</option>
+              <option>Mixed Doubles 4.0</option>
+              <option>Women&#39;s Singles Open</option>
+              <option>Men&#39;s Singles Open</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Zero-Fee UPI Payment Box -->
+        <div class="p-gutter-md rounded-md bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-md text-light-primary">Direct UPI Payment (₹0 Fee)</span>
+            <span id="reg-fee-display" class="font-mono text-mono-md text-light-on-surface tabular-nums">₹1,200</span>
+          </div>
+          <div class="flex items-center justify-between gap-gutter-sm bg-light-surface-container-lowest px-gutter-md py-gutter-sm rounded border border-light-outline-variant">
+            <span id="reg-upi-id" class="font-mono text-mono-sm text-light-on-surface">playnation.blr@okaxis</span>
+            <button type="button" id="copy-upi-btn" onclick="copyUpiId()" class="font-label text-label-sm text-light-primary hover:underline">Copy UPI ID</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <a id="upi-deep-link" href="upi://pay" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-light-secondary-container text-light-on-secondary-container font-label text-label-md hover:opacity-90">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">qr_code_2</span>
+              <span>Open UPI App (GPay / PhonePe)</span>
+            </a>
+          </div>
+          <div>
+            <label for="reg-utr" class="block font-label text-label-sm text-light-on-surface-variant mb-gutter-xs">UPI Transaction Ref / UTR (12 digits)</label>
+            <input id="reg-utr" type="text" required placeholder="e.g. 610284920145" class="w-full rounded border-light-outline-variant bg-light-surface-container-lowest font-mono text-mono-sm focus:border-light-primary focus:ring-light-primary">
+          </div>
+        </div>
+
+        <div id="reg-confirmation" class="hidden p-gutter-md rounded bg-light-secondary-container text-light-on-secondary-container font-body text-body-md"></div>
+
+        <footer class="pt-gutter-md border-t border-light-outline-variant flex items-center justify-end gap-gutter-sm">
+          <button type="button" onclick="document.getElementById(&#39;register-modal&#39;).close()" class="px-gutter-md py-gutter-sm rounded border border-light-outline-variant text-light-on-surface font-label text-label-lg hover:bg-light-surface-container">Close</button>
+          <button type="submit" id="reg-submit-btn" class="px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container hover:text-light-on-primary-container">Verify UPI &amp; Register</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <!-- Player Profile & UPI Wallet Modal -->
+    <dialog id="profile-modal" data-component-id="modal-standard" data-component-type="modal" data-component-variant="standard" class="w-full max-w-lg rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg text-light-on-surface shadow-xl backdrop:bg-dark-surface/60">
+      <header class="flex items-start justify-between gap-gutter-md pb-gutter-md border-b border-light-outline-variant">
+        <div>
+          <h2 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Player Profile &amp; UPI</h2>
+          <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Used for tournament entries, seeding, and organizer payouts.</p>
+        </div>
+        <button type="button" onclick="document.getElementById(&#39;profile-modal&#39;).close()" aria-label="Close dialog" class="inline-flex items-center justify-center w-8 h-8 rounded-full hover:bg-light-surface-container text-light-on-surface-variant">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
+      </header>
+      <form id="profile-form" class="py-gutter-md flex flex-col gap-gutter-md">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+          <div>
+            <label for="prof-name" class="block font-label text-label-md mb-gutter-xs">Full Name</label>
+            <input id="prof-name" type="text" required class="w-full rounded border-light-outline-variant font-body text-body-md">
+          </div>
+          <div>
+            <label for="prof-city" class="block font-label text-label-md mb-gutter-xs">Home City</label>
+            <input id="prof-city" type="text" required class="w-full rounded border-light-outline-variant font-body text-body-md">
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+          <div>
+            <label for="prof-upi" class="block font-label text-label-md mb-gutter-xs">Your UPI ID</label>
+            <input id="prof-upi" type="text" required class="w-full rounded border-light-outline-variant font-mono text-mono-sm">
+          </div>
+          <div>
+            <label for="prof-phone" class="block font-label text-label-md mb-gutter-xs">Phone (+91)</label>
+            <input id="prof-phone" type="text" required class="w-full rounded border-light-outline-variant font-mono text-mono-sm">
+          </div>
+        </div>
+        <div id="prof-saved-msg" class="hidden p-gutter-sm rounded bg-light-secondary-container text-light-on-secondary-container font-body text-body-sm">Profile &amp; UPI saved across all screens.</div>
+        <footer class="pt-gutter-md border-t border-light-outline-variant flex items-center justify-between gap-gutter-sm">
+          <a href="/dashboard" class="font-label text-label-md text-light-primary hover:underline">View Payment Receipts →</a>
+          <button type="submit" class="px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg">Save Profile</button>
+        </footer>
+      </form>
+    </dialog>
+
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'playnation_india_state_v1';
+
+    function formatIstDateOffset(daysOffset) {
+      const d = new Date(Date.now() + daysOffset * 86400000);
+      return new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric' }).format(d);
+    }
+
+    function defaultState() {
+      return {
+        profile: {
+          name: 'Aarav Sharma',
+          city: 'Bengaluru',
+          phone: '+91 98450 11223',
+          upiId: 'aarav.sharma@okicici',
+          rating: '4.68',
+          aipaId: 'AIPA-KA-4821'
+        },
+        tournaments: [
+          { id: 'blr-pickleball-open', title: 'Bengaluru Open Pickleball Championship', sport: 'Pickleball', sanction: 'AIPA Tier-1', city: 'Bengaluru', venue: 'Padukone–Dravid CSE, Yelahanka', dates: `${formatIstDateOffset(3)} – ${formatIstDateOffset(5)}`, feeInr: 1200, filled: 112, capacity: 128, format: 'Round Robin + Medal Playoff', status: 'OPEN', upiId: 'playnation.blr@okaxis' },
+          { id: 'mumbai-monsoon-classic', title: 'Mumbai CCI Pickleball Masters', sport: 'Pickleball', sanction: 'IPA Sanctioned', city: 'Mumbai', venue: 'Cricket Club of India, Churchgate', dates: `${formatIstDateOffset(10)} – ${formatIstDateOffset(12)}`, feeInr: 1500, filled: 88, capacity: 96, format: 'Double Elimination', status: 'CLOSING SOON', upiId: 'cci.sports@okicici' },
+          { id: 'delhi-padel-cup', title: 'Delhi NCR Padel Pro-Am Cup', sport: 'Padel', sanction: 'Pro Padel India', city: 'New Delhi', venue: 'Siri Fort Sports Complex', dates: `${formatIstDateOffset(15)} – ${formatIstDateOffset(17)}`, feeInr: 1800, filled: 42, capacity: 64, format: 'Group Stage + Knockout', status: 'OPEN', upiId: 'sirifort.padel@oksbi' },
+          { id: 'hyd-badminton-grand', title: 'Hyderabad Gopichand Shuttle Open', sport: 'Badminton', sanction: 'BAI State Ranking', city: 'Hyderabad', venue: 'Gachibowli Indoor Stadium', dates: `${formatIstDateOffset(20)} – ${formatIstDateOffset(22)}`, feeInr: 800, filled: 104, capacity: 128, format: 'Knockout + Plate', status: 'OPEN', upiId: 'bai.telangana@okhdfcbank' },
+          { id: 'chennai-aita-tennis', title: 'Chennai Nungambakkam Hardcourt Open', sport: 'Tennis', sanction: 'AITA Championship', city: 'Chennai', venue: 'SDAT Tennis Stadium, Nungambakkam', dates: `${formatIstDateOffset(26)} – ${formatIstDateOffset(28)}`, feeInr: 1000, filled: 52, capacity: 64, format: 'Single Elimination', status: 'OPEN', upiId: 'tn.tennis@oksbi' },
+          { id: 'pune-tt-open', title: 'Pune Balewadi Table Tennis Open', sport: 'Table Tennis', sanction: 'TTFI 3-Star', city: 'Pune', venue: 'Shree Shiv Chhatrapati Complex', dates: 'Live Today · Finals', feeInr: 600, filled: 64, capacity: 64, format: 'Round Robin Groups', status: 'LIVE', upiId: 'pune.tt@okaxis' }
+        ],
+        registrations: [
+          { id: 'reg-1', tournamentId: 'blr-pickleball-open', tournamentTitle: 'Bengaluru Open Pickleball Championship', division: "Men's Doubles 4.5", partner: 'Rohan Nair', city: 'Bengaluru', dates: formatIstDateOffset(3), feeInr: 1200, status: 'CONFIRMED', checkedIn: false, txnRef: '610294817263' }
+        ],
+        payments: [
+          { id: 'pay-1', txnRef: '610294817263', tournamentTitle: 'Bengaluru Open Pickleball Championship', division: "Men's Doubles 4.5", amountInr: 1200, upiId: 'playnation.blr@okaxis', paidAt: formatIstDateOffset(-2), status: 'CONFIRMED' }
+        ]
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.tournaments)) return parsed;
+        }
+      } catch (e) {}
+      const fresh = defaultState();
+      saveState(fresh);
+      return fresh;
+    }
+
+    function saveState(st) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); } catch (e) {}
+      if (location.protocol.startsWith('http')) {
+        fetch('/api/v1/platform', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(st) }).catch(() => {});
+      }
+    }
+
+    if (location.protocol.startsWith('http')) {
+      fetch('/api/v1/platform').then(r => r.ok ? r.json() : null).then(res => {
+        if (res && res.data && Array.isArray(res.data.tournaments)) {
+          state = res.data;
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+          syncHeaderProfile();
+          renderTournaments();
+        }
+      }).catch(() => {});
+    }
+
+    let state = loadState();
+    let activeSport = 'all';
+    let activeCity = 'all';
+    let activeStatus = 'all';
+    let searchQuery = '';
+    let selectedTournamentId = null;
+
+    function syncHeaderProfile() {
+      const parts = state.profile.name.split(' ');
+      const shortName = parts.length > 1 ? `${parts[0]} ${parts[1][0]}.` : parts[0];
+      document.getElementById('header-profile-name').textContent = `${shortName} · UPI`;
+    }
+
+    function updateIstClock() {
+      const nowStr = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: true }).format(new Date());
+      document.getElementById('ist-clock-badge').textContent = `INDIA LIVE CALENDAR · ${nowStr.toUpperCase()} IST`;
+    }
+
+    function statusBadgeClass(status) {
+      if (status === 'LIVE') return 'bg-lime-accent text-on-lime-accent';
+      if (status === 'CLOSING SOON') return 'bg-warning text-on-warning';
+      return 'bg-light-secondary-container text-light-on-secondary-container';
+    }
+
+    function renderTournaments() {
+      const grid = document.getElementById('tournaments-grid');
+      const empty = document.getElementById('empty-state');
+      const countEl = document.getElementById('results-count');
+
+      const filtered = state.tournaments.filter(t => {
+        const matchSport = activeSport === 'all' || t.sport === activeSport;
+        const matchCity = activeCity === 'all' || t.city === activeCity;
+        const matchStatus = activeStatus === 'all' || t.status === activeStatus;
+        const q = searchQuery.trim().toLowerCase();
+        const matchQuery = !q || t.title.toLowerCase().includes(q) || t.city.toLowerCase().includes(q) || t.sport.toLowerCase().includes(q) || t.sanction.toLowerCase().includes(q);
+        return matchSport && matchCity && matchStatus && matchQuery;
+      });
+
+      countEl.textContent = `${filtered.length} event${filtered.length === 1 ? '' : 's'}`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.innerHTML = filtered.map(t => `
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action"
+          class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md hover:border-light-primary transition-colors duration-state-change">
+          <div class="flex flex-col gap-gutter-md">
+            <header class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="font-label text-label-sm text-light-primary uppercase truncate" data-design-text-token="label-sm">${t.sport} · ${t.sanction}</span>
+                <span class="shrink-0 px-gutter-sm py-gutter-xs rounded-full ${statusBadgeClass(t.status)} font-label text-label-sm" data-design-text-token="label-sm">${t.status}</span>
+              </div>
+              <h3 class="font-headline text-title-md text-light-on-surface truncate" data-design-text-token="title-md">${t.title}</h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant truncate" data-design-text-token="body-sm">${t.city} · ${t.dates}</p>
+            </header>
+
+            <div class="flex items-center justify-between py-gutter-sm border-y border-light-outline-variant text-body-sm text-light-on-surface-variant">
+              <span data-design-text-token="body-sm">${t.format}</span>
+              <span class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">₹${Number(t.feeInr).toLocaleString('en-IN')}</span>
+            </div>
+
+            <div class="flex items-center justify-between text-body-sm text-light-on-surface-variant">
+              <span data-design-text-token="body-sm">${t.venue}</span>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">${t.filled}/${t.capacity}</span>
+            </div>
+          </div>
+
+          <footer class="pt-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <a href="/tournaments/${t.id}" class="font-label text-label-lg text-light-primary hover:underline" data-design-text-token="label-lg">View Draw</a>
+            <button type="button" onclick="openRegisterModal('${t.id}')" class="px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container hover:text-light-on-primary-container transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Register</span>
+            </button>
+          </footer>
+        </article>
+      `).join('');
+    }
+
+    function resetFilters() {
+      activeSport = 'all';
+      activeCity = 'all';
+      activeStatus = 'all';
+      searchQuery = '';
+      document.getElementById('search-input').value = '';
+      document.getElementById('city-select').value = 'all';
+      document.getElementById('status-select').value = 'all';
+      document.querySelectorAll('.sport-pill').forEach(btn => {
+        const isAll = btn.dataset.sport === 'all';
+        btn.className = isAll
+          ? 'sport-pill px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary font-label text-label-md transition-colors duration-state-change'
+          : 'sport-pill px-gutter-md py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface-variant hover:bg-light-surface-container-high font-label text-label-md transition-colors duration-state-change';
+      });
+      renderTournaments();
+    }
+
+    function openRegisterModal(tournamentId) {
+      const t = state.tournaments.find(x => x.id === tournamentId) || state.tournaments[0];
+      selectedTournamentId = t.id;
+      document.getElementById('reg-modal-title').textContent = t.title;
+      document.getElementById('reg-modal-subtitle').textContent = `${t.city} · ${t.dates}`;
+      document.getElementById('reg-player-name').value = state.profile.name;
+      document.getElementById('reg-fee-display').textContent = `₹${Number(t.feeInr).toLocaleString('en-IN')}`;
+      document.getElementById('reg-upi-id').textContent = t.upiId || 'playnation@okaxis';
+      document.getElementById('upi-deep-link').href = `upi://pay?pa=${encodeURIComponent(t.upiId || 'playnation@okaxis')}&pn=${encodeURIComponent(t.title)}&am=${t.feeInr}&cu=INR&tn=${encodeURIComponent('PLAYNATION Entry')}`;
+      document.getElementById('reg-utr').value = String(Math.floor(100000000000 + Math.random() * 899999999999));
+      document.getElementById('reg-confirmation').classList.add('hidden');
+      document.getElementById('reg-submit-btn').classList.remove('hidden');
+      document.getElementById('register-modal').showModal();
+    }
+
+    function copyUpiId() {
+      const upi = document.getElementById('reg-upi-id').textContent;
+      try { navigator.clipboard.writeText(upi); } catch (e) {}
+      const btn = document.getElementById('copy-upi-btn');
+      btn.textContent = 'Copied!';
+      setTimeout(() => { btn.textContent = 'Copy UPI ID'; }, 1500);
+    }
+
+    function openProfileModal() {
+      document.getElementById('prof-name').value = state.profile.name;
+      document.getElementById('prof-city').value = state.profile.city;
+      document.getElementById('prof-upi').value = state.profile.upiId;
+      document.getElementById('prof-phone').value = state.profile.phone;
+      document.getElementById('prof-saved-msg').classList.add('hidden');
+      document.getElementById('profile-modal').showModal();
+    }
+
+    document.getElementById('profile-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.profile.name = document.getElementById('prof-name').value.trim();
+      state.profile.city = document.getElementById('prof-city').value.trim();
+      state.profile.upiId = document.getElementById('prof-upi').value.trim();
+      state.profile.phone = document.getElementById('prof-phone').value.trim();
+      saveState(state);
+      syncHeaderProfile();
+      document.getElementById('prof-saved-msg').classList.remove('hidden');
+    });
+
+    document.getElementById('quick-register-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const t = state.tournaments.find(x => x.id === selectedTournamentId);
+      if (!t) return;
+      const player = document.getElementById('reg-player-name').value.trim();
+      const division = document.getElementById('reg-division').value;
+      const utr = document.getElementById('reg-utr').value.trim();
+
+      t.filled = Math.min(t.capacity, t.filled + 1);
+      state.registrations.unshift({
+        id: `reg-${Date.now()}`,
+        tournamentId: t.id,
+        tournamentTitle: t.title,
+        division,
+        partner: 'Solo / TBD',
+        city: t.city,
+        dates: t.dates,
+        feeInr: t.feeInr,
+        status: 'CONFIRMED',
+        checkedIn: false,
+        txnRef: utr
+      });
+      state.payments.unshift({
+        id: `pay-${Date.now()}`,
+        txnRef: utr,
+        tournamentTitle: t.title,
+        division,
+        amountInr: t.feeInr,
+        upiId: t.upiId || 'playnation@okaxis',
+        paidAt: formatIstDateOffset(0),
+        status: 'CONFIRMED'
+      });
+      saveState(state);
+      renderTournaments();
+
+      const conf = document.getElementById('reg-confirmation');
+      conf.textContent = `UPI Verified (UTR ${utr}): ${player} registered in ${division} for ₹${t.feeInr}. Receipt saved to Dashboard.`;
+      conf.classList.remove('hidden');
+      document.getElementById('reg-submit-btn').classList.add('hidden');
+    });
+
+    document.querySelectorAll('.sport-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeSport = btn.dataset.sport;
+        document.querySelectorAll('.sport-pill').forEach(b => {
+          const active = b.dataset.sport === activeSport;
+          b.className = active
+            ? 'sport-pill px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary font-label text-label-md transition-colors duration-state-change'
+            : 'sport-pill px-gutter-md py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface-variant hover:bg-light-surface-container-high font-label text-label-md transition-colors duration-state-change';
+        });
+        renderTournaments();
+      });
+    });
+
+    document.getElementById('city-select').addEventListener('change', (e) => { activeCity = e.target.value; renderTournaments(); });
+    document.getElementById('status-select').addEventListener('change', (e) => { activeStatus = e.target.value; renderTournaments(); });
+    document.getElementById('search-input').addEventListener('input', (e) => { searchQuery = e.target.value; renderTournaments(); });
+    document.getElementById('search-form').addEventListener('submit', (e) => { e.preventDefault(); searchQuery = document.getElementById('search-input').value; renderTournaments(); });
+
+    async function handleHeaderLogout() {
+      try {
+        await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
+      } catch {}
+      renderLoggedOutHeader();
+    }
+
+    function renderLoggedOutHeader() {
+      const slot = document.getElementById('nav-auth-slot');
+      if (!slot) return;
+      slot.innerHTML = `
+        <a href="/login" class="inline-flex items-center justify-center px-gutter-md py-gutter-sm min-h-[40px] rounded border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container text-light-on-surface font-label text-label-md transition-colors duration-state-change">Login</a>
+        <a href="/signup" class="inline-flex items-center justify-center px-gutter-md py-gutter-sm min-h-[40px] rounded bg-light-secondary-container text-light-primary hover:bg-light-primary hover:text-light-on-primary font-label text-label-md transition-colors duration-state-change">Sign Up</a>
+      `;
+    }
+
+    function renderLoggedInHeader(user) {
+      const slot = document.getElementById('nav-auth-slot');
+      if (!slot) return;
+      const safeName = String(user.fullName || user.email || 'Player').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      slot.innerHTML = `
+        <div class="relative">
+          <button type="button" id="user-menu-btn" onclick="document.getElementById('user-menu-dropdown').classList.toggle('hidden')" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm min-h-[40px] rounded border border-light-outline-variant bg-light-surface-container-low hover:bg-light-surface-container text-light-on-surface font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">account_circle</span>
+            <span id="header-profile-name">${safeName}</span>
+            <span class="material-symbols-outlined text-[16px] text-light-on-surface-variant" aria-hidden="true">expand_more</span>
+          </button>
+          <div id="user-menu-dropdown" class="hidden absolute right-0 mt-gutter-xs w-48 rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-lg py-gutter-xs z-40">
+            <a href="/dashboard#profile" class="block px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface hover:bg-light-surface-container">My Profile</a>
+            <a href="/dashboard" class="block px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface hover:bg-light-surface-container">My Dashboard</a>
+            <button type="button" onclick="handleHeaderLogout()" class="w-full text-left px-gutter-md py-gutter-sm font-body text-body-sm text-light-error hover:bg-light-surface-container border-t border-light-outline-variant">Logout</button>
+          </div>
+        </div>
+      `;
+    }
+
+    async function initHeaderAuth() {
+      if (!location.protocol.startsWith('http')) return;
+      try {
+        const res = await fetch('/api/auth/me', { credentials: 'same-origin' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && data.user) {
+          renderLoggedInHeader(data.user);
+        } else {
+          renderLoggedOutHeader();
+        }
+      } catch {}
+    }
+
+    initHeaderAuth();
+    updateIstClock();
+    renderTournaments();
+  </script>
+
+
+</body></html>

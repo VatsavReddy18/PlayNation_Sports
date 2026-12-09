@@ -1,0 +1,451 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Player Rankings | PlayNation</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'lime-accent': '#C8F169',
+        'on-lime-accent': '#143800',
+        'primary-90': '#B7F391',
+        'success': '#1B6E2D',
+        'on-success': '#FFFFFF',
+        'warning': '#8C5000',
+        'on-warning': '#FFFFFF',
+        'light-primary': '#235502',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#3B6E1C',
+        'light-on-primary-container': '#B3EF8D',
+        'light-secondary': '#4F6540',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D1EBBB',
+        'light-on-secondary-container': '#546B45',
+        'light-tertiary': '#7D2B5D',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-background': '#F8FBEF',
+        'light-on-background': '#191D16',
+        'light-surface': '#F8FBEF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F2F5EA',
+        'light-surface-container': '#EDEFE4',
+        'light-surface-container-high': '#E7E9DE',
+        'light-surface-container-highest': '#E1E4D9',
+        'light-on-surface': '#191D16',
+        'light-on-surface-variant': '#42493C',
+        'light-outline': '#6F7567',
+        'light-outline-variant': '#C2C9B8',
+        'dark-primary': '#9CD677',
+        'dark-on-primary': '#143800',
+        'dark-primary-container': '#3B6E1C',
+        'dark-on-primary-container': '#B3EF8D',
+        'dark-surface': '#11140E',
+        'dark-surface-container-low': '#191D16',
+        'dark-surface-container': '#1D211A',
+        'dark-surface-container-high': '#282B24',
+        'dark-on-surface': '#E1E4D9',
+        'dark-on-surface-variant': '#C2C9B8',
+        'dark-outline': '#8C9383',
+        'dark-outline-variant': '#42493C',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Lexend"', 'sans-serif'],
+        'headline': ['"Lexend"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-lg': ['24px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@600;700&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+<meta name="description" content="Explore player rankings and leaderboards in the PlayNation demo.">
+<link rel="stylesheet" href="/playnation_all_in_one_app/components/baseline.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script type="module" src="/playnation_all_in_one_app/components/playnation-shell.js"></script>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Shared App Shell Header -->
+    <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant">
+      <div class="max-w-7xl mx-auto px-page-margin h-16 flex items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-xl">
+          <a href="/discover" class="flex items-center gap-gutter-sm text-light-primary">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-light-primary text-lime-accent">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">sports_tennis</span>
+            </span>
+            <span class="font-headline text-title-lg text-light-on-surface tracking-tight" data-design-text-token="title-lg">PLAYNATION</span>
+          </a>
+
+          <nav aria-label="Primary" class="hidden md:flex items-center gap-gutter-xs">
+            <a href="/discover" class="px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Discover</span>
+            </a>
+            <a href="/live" class="px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Live Matches</span>
+            </a>
+            <a href="/rankings" aria-current="page" class="px-gutter-md py-gutter-sm rounded bg-light-secondary-container text-light-primary font-label text-label-lg">
+              <span data-design-text-token="label-lg">Rankings</span>
+            </a>
+            <a href="/dashboard" class="px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Dashboard</span>
+            </a>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <div id="nav-auth-slot" class="flex items-center gap-gutter-sm">
+            <a href="/login" class="inline-flex items-center justify-center px-gutter-md py-gutter-sm min-h-[40px] rounded border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container text-light-on-surface font-label text-label-md transition-colors duration-state-change">Login</a>
+            <a href="/signup" class="inline-flex items-center justify-center px-gutter-md py-gutter-sm min-h-[40px] rounded bg-light-secondary-container text-light-primary hover:bg-light-primary hover:text-light-on-primary font-label text-label-md transition-colors duration-state-change">Sign Up</a>
+          </div>
+          <a href="/host" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="hidden sm:inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm min-h-[40px] rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container hover:text-light-on-primary-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_circle</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Host Tournament</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Rankings Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-page-margin py-gutter-xl flex flex-col gap-gutter-lg">
+
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-gutter-md">
+        <div>
+          <h1 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">India Official Player Rankings</h1>
+          <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Verified AIPA, AITA, BAI, and TTFI ratings updated live from sanctioned India brackets. Click any player for full match history.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <select id="rank-sport-select" aria-label="Filter by sport" class="rounded border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md py-gutter-xs px-gutter-md focus:border-light-primary focus:ring-light-primary">
+            <option value="all">All Sports</option>
+            <option value="Pickleball">Pickleball</option>
+            <option value="Tennis">Tennis</option>
+            <option value="Padel">Padel</option>
+            <option value="Badminton">Badminton</option>
+            <option value="Table Tennis">Table Tennis</option>
+          </select>
+          <select id="rank-city-select" aria-label="Filter by city" class="rounded border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md py-gutter-xs px-gutter-md focus:border-light-primary focus:ring-light-primary">
+            <option value="all">All India Cities</option>
+            <option value="Bengaluru">Bengaluru</option>
+            <option value="Mumbai">Mumbai</option>
+            <option value="New Delhi">New Delhi</option>
+            <option value="Hyderabad">Hyderabad</option>
+            <option value="Pune">Pune</option>
+            <option value="Chennai">Chennai</option>
+          </select>
+          <select id="rank-tier-select" aria-label="Filter by skill tier" class="rounded border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md py-gutter-xs px-gutter-md focus:border-light-primary focus:ring-light-primary">
+            <option value="all">All Tiers</option>
+            <option value="5.0">5.0+ Pro</option>
+            <option value="4.5">4.5 – 4.9</option>
+            <option value="4.0">4.0 – 4.4</option>
+          </select>
+          <input id="rank-search" type="search" placeholder="Search player, city, or ID..." class="rounded border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md py-gutter-xs px-gutter-md focus:border-light-primary focus:ring-light-primary">
+        </div>
+      </div>
+
+      <!-- Rankings Table -->
+      <div data-component-id="table-interactive" data-component-type="table" data-component-variant="interactive" class="w-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+              <tr>
+                <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant">
+                  <button type="button" onclick="setSort(&#39;rank&#39;)" class="hover:text-light-primary">Rank</button>
+                </th>
+                <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant">
+                  <button type="button" onclick="setSort(&#39;name&#39;)" class="hover:text-light-primary">Player &amp; Sanction ID</button>
+                </th>
+                <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant">Sport</th>
+                <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant">City &amp; Community</th>
+                <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant text-right">W–L</th>
+                <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant text-right">Win %</th>
+                <th scope="col" aria-sort="descending" class="px-gutter-md py-gutter-sm font-label text-label-md text-light-primary text-right">
+                  <button type="button" onclick="setSort(&#39;rating&#39;)" class="hover:underline">Rating ↕</button>
+                </th>
+              </tr>
+            </thead>
+            <tbody id="rankings-body" class="divide-y divide-light-outline-variant"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- Player Profile Card Modal -->
+    <dialog id="player-profile-modal" data-component-id="modal-standard" data-component-type="modal" data-component-variant="standard" class="w-full max-w-lg rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg text-light-on-surface shadow-xl backdrop:bg-dark-surface/60">
+      <header class="flex items-start justify-between gap-gutter-md pb-gutter-md border-b border-light-outline-variant">
+        <div>
+          <span id="pm-sanction" class="font-mono text-mono-sm text-light-primary">AIPA-KA-4821</span>
+          <h2 id="pm-name" class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Player Name</h2>
+          <p id="pm-club" class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">City · Community</p>
+        </div>
+        <button type="button" onclick="document.getElementById(&#39;player-profile-modal&#39;).close()" aria-label="Close dialog" class="inline-flex items-center justify-center w-8 h-8 rounded-full hover:bg-light-surface-container text-light-on-surface-variant">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
+      </header>
+      <div class="py-gutter-md flex flex-col gap-gutter-md">
+        <div class="grid grid-cols-3 gap-gutter-sm">
+          <div class="p-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant text-center">
+            <p class="font-label text-label-sm text-light-on-surface-variant">Doubles</p>
+            <p id="pm-doubles" class="font-mono text-mono-md text-light-primary tabular-nums">5.42</p>
+          </div>
+          <div class="p-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant text-center">
+            <p class="font-label text-label-sm text-light-on-surface-variant">Singles</p>
+            <p id="pm-singles" class="font-mono text-mono-md text-light-on-surface tabular-nums">5.28</p>
+          </div>
+          <div class="p-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant text-center">
+            <p class="font-label text-label-sm text-light-on-surface-variant">Mixed</p>
+            <p id="pm-mixed" class="font-mono text-mono-md text-light-on-surface tabular-nums">5.36</p>
+          </div>
+        </div>
+        <div>
+          <h3 class="font-label text-label-md text-light-on-surface mb-gutter-xs">Recent Sanctioned Results</h3>
+          <ul id="pm-history" class="flex flex-col gap-gutter-xs text-body-sm text-light-on-surface-variant"></ul>
+        </div>
+        <div id="pm-invite-msg" class="hidden p-gutter-sm rounded bg-light-secondary-container text-light-on-secondary-container font-body text-body-sm"></div>
+      </div>
+      <footer class="pt-gutter-md border-t border-light-outline-variant flex items-center justify-between gap-gutter-sm">
+        <a href="/tournaments/blr-pickleball-open#partners" class="font-label text-label-md text-light-primary hover:underline">Open Partner Finder →</a>
+        <button type="button" onclick="invitePartner()" class="px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container">Invite as Partner</button>
+      </footer>
+    </dialog>
+
+    <!-- Shared Footer -->
+    <footer class="border-t border-light-outline-variant bg-light-surface-container-low mt-auto">
+      <div class="max-w-7xl mx-auto px-page-margin py-gutter-lg flex flex-col sm:flex-row items-center justify-between gap-gutter-md">
+        <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">PLAYNATION India · Zero-Fee UPI Registration &amp; Live Scoring</p>
+        <div class="flex items-center gap-gutter-lg">
+          <a href="/live" class="font-label text-label-md text-light-on-surface-variant hover:text-light-primary">Live Courts</a>
+          <a href="/rankings" class="font-label text-label-md text-light-on-surface-variant hover:text-light-primary">Official Rankings</a>
+          <a href="/dashboard" class="font-label text-label-md text-light-on-surface-variant hover:text-light-primary">Player &amp; Director Portal</a>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'playnation_india_state_v1';
+    const DEFAULT_PLAYERS = [
+      { id: 'p-1', sanctionId: 'AIPA-KA-1042', name: 'Ananya Rao', sport: 'Pickleball', city: 'Bengaluru, KA', community: 'Padukone–Dravid CSE', wins: 34, losses: 4, rating: 5.42, singles: 5.38, mixed: 5.45, recent: ['W 11–7, 11–8 vs Meera Krishnan (Bengaluru Open)', 'W 11–5, 11–4 vs Kavya Menon (CCI Masters)'] },
+      { id: 'p-2', sanctionId: 'AIPA-DL-2019', name: 'Vikramaditya Singh', sport: 'Pickleball', city: 'New Delhi, DL', community: 'Siri Fort Club', wins: 29, losses: 5, rating: 5.31, singles: 5.31, mixed: 5.24, recent: ['W 11–9, 11–6 vs Rohan Nair (Delhi NCR)', 'L 9–11, 8–11 vs Ananya Rao (National Finals)'] },
+      { id: 'p-3', sanctionId: 'PPI-MH-3310', name: 'Siddharth Verma', sport: 'Padel', city: 'Mumbai, MH', community: 'Cricket Club of India', wins: 26, losses: 3, rating: 5.28, singles: 5.10, mixed: 5.32, recent: ['W 6–4, 6–3 vs Deshmukh / Joshi (CCI)', 'W 6–2, 7–5 vs Iyer / Menon (Mumbai Padel)'] },
+      { id: 'p-4', sanctionId: 'BAI-TS-4418', name: 'Meera Krishnan', sport: 'Badminton', city: 'Hyderabad, TS', community: 'Gopichand Academy', wins: 31, losses: 7, rating: 5.19, singles: 5.25, mixed: 5.12, recent: ['W 21–16, 21–14 vs S. Reddy (Hyderabad Open)', 'L 8–11, 9–11 vs Ananya Rao (Exhibition)'] },
+      { id: 'p-5', sanctionId: 'AITA-TN-5501', name: 'Rohan Nair', sport: 'Tennis', city: 'Chennai, TN', community: 'SDAT Nungambakkam', wins: 22, losses: 4, rating: 5.14, singles: 5.14, mixed: 5.05, recent: ['W 6–3, 6–4 vs A. Kulkarni (Chennai Open)', 'W 11–7, 11–9 vs Verma / Kulkarni (Doubles)'] },
+      { id: 'p-6', sanctionId: 'TTFI-MH-6612', name: 'Aditya Kulkarni', sport: 'Table Tennis', city: 'Pune, MH', community: 'Balewadi Complex', wins: 27, losses: 6, rating: 5.08, singles: 5.12, mixed: 4.98, recent: ['W 11–8, 11–6, 11–9 vs S. Joshi (Pune 3-Star)', 'W 11–5, 9–11, 11–7 vs P. Deshmukh'] },
+      { id: 'p-7', sanctionId: 'AIPA-KA-4821', name: 'Aarav Sharma', sport: 'Pickleball', city: 'Bengaluru, KA', community: 'Indiranagar Club', wins: 24, losses: 8, rating: 4.68, singles: 4.55, mixed: 4.72, recent: ['W 11–7, 11–6 vs Joshi / Bhat (Bengaluru Open QF)', 'W 11–9, 11–8 vs Iyer / Menon (CCI)'] },
+      { id: 'p-8', sanctionId: 'AIPA-MH-7104', name: 'Kavya Menon', sport: 'Pickleball', city: 'Mumbai, MH', community: 'Bandra Gymkhana', wins: 19, losses: 7, rating: 4.38, singles: 4.25, mixed: 4.44, recent: ['W 11–6, 11–8 vs N. Patel (Mumbai Masters)', 'L 8–11, 7–11 vs Sharma / Nair'] }
+    ];
+
+    let state = null;
+    try { state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); } catch (e) {}
+    if (!state) state = { profile: { name: 'Aarav Sharma' }, players: DEFAULT_PLAYERS };
+    if (!Array.isArray(state.players) || state.players.length === 0) state.players = DEFAULT_PLAYERS;
+
+    if (state.profile) {
+      const p = state.profile.name.split(' ');
+      document.getElementById('header-profile-name').textContent = `${p.length > 1 ? p[0] + ' ' + p[1][0] + '.' : p[0]} · UPI`;
+    }
+
+    if (location.protocol.startsWith('http')) {
+      fetch('/api/v1/platform').then(r => r.ok ? r.json() : null).then(res => {
+        if (res && res.data && Array.isArray(res.data.players) && res.data.players.length) {
+          state = res.data;
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+          renderRankings();
+        }
+      }).catch(() => {});
+    }
+
+    let sortKey = 'rating';
+    let sortAsc = false;
+    let activePlayer = null;
+
+    function setSort(key) {
+      if (sortKey === key) sortAsc = !sortAsc;
+      else { sortKey = key; sortAsc = key === 'name'; }
+      renderRankings();
+    }
+
+    function openPlayerModal(playerId) {
+      const p = state.players.find(x => x.id === playerId);
+      if (!p) return;
+      activePlayer = p;
+      document.getElementById('pm-sanction').textContent = `${p.sanctionId} · ${p.sport}`;
+      document.getElementById('pm-name').textContent = p.name;
+      document.getElementById('pm-club').textContent = `${p.city} · ${p.community}`;
+      document.getElementById('pm-doubles').textContent = Number(p.rating).toFixed(2);
+      document.getElementById('pm-singles').textContent = Number(p.singles || p.rating).toFixed(2);
+      document.getElementById('pm-mixed').textContent = Number(p.mixed || p.rating).toFixed(2);
+      document.getElementById('pm-history').innerHTML = (p.recent || ['No recent sanctioned matches recorded']).map(r => `<li class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-low border border-light-outline-variant">${r}</li>`).join('');
+      document.getElementById('pm-invite-msg').classList.add('hidden');
+      document.getElementById('player-profile-modal').showModal();
+    }
+
+    function invitePartner() {
+      if (!activePlayer) return;
+      const msg = document.getElementById('pm-invite-msg');
+      msg.textContent = `Partner invite sent to ${activePlayer.name} (${activePlayer.sanctionId}). They will appear in your Partner Finder queue.`;
+      msg.classList.remove('hidden');
+    }
+
+    function renderRankings() {
+      const sport = document.getElementById('rank-sport-select').value;
+      const city = document.getElementById('rank-city-select').value;
+      const tier = document.getElementById('rank-tier-select').value;
+      const q = document.getElementById('rank-search').value.trim().toLowerCase();
+
+      const sortedAll = [...state.players].sort((a, b) => b.rating - a.rating).map((p, idx) => ({ ...p, rank: idx + 1 }));
+
+      const rows = sortedAll.filter(p => {
+        const matchSport = sport === 'all' || p.sport === sport;
+        const matchCity = city === 'all' || p.city.includes(city);
+        const matchTier = tier === 'all' || (tier === '5.0' && p.rating >= 5.0) || (tier === '4.5' && p.rating >= 4.5 && p.rating < 5.0) || (tier === '4.0' && p.rating >= 4.0 && p.rating < 4.5);
+        const matchQ = !q || p.name.toLowerCase().includes(q) || p.city.toLowerCase().includes(q) || (p.sanctionId || '').toLowerCase().includes(q);
+        return matchSport && matchCity && matchTier && matchQ;
+      }).sort((a, b) => {
+        const va = a[sortKey], vb = b[sortKey];
+        if (typeof va === 'number') return sortAsc ? va - vb : vb - va;
+        return sortAsc ? String(va).localeCompare(String(vb)) : String(vb).localeCompare(String(va));
+      });
+
+      document.getElementById('rankings-body').innerHTML = rows.map(p => {
+        const total = (p.wins || 0) + (p.losses || 0);
+        const winPct = total ? Math.round((p.wins / total) * 100) : 0;
+        return `
+        <tr onclick="openPlayerModal('${p.id}')" class="hover:bg-light-surface-container-low cursor-pointer transition-colors duration-state-change">
+          <td class="px-gutter-md py-gutter-sm font-mono text-mono-md tabular-nums">#${p.rank}</td>
+          <td class="px-gutter-md py-gutter-sm">
+            <div class="font-body text-body-md font-semibold text-light-on-surface">${p.name}</div>
+            <div class="font-mono text-mono-sm text-light-on-surface-variant">${p.sanctionId}</div>
+          </td>
+          <td class="px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface-variant">${p.sport}</td>
+          <td class="px-gutter-md py-gutter-sm">
+            <div class="font-body text-body-md text-light-on-surface">${p.city}</div>
+            <div class="font-body text-body-sm text-light-on-surface-variant">${p.community || ''}</div>
+          </td>
+          <td class="px-gutter-md py-gutter-sm font-mono text-mono-md tabular-nums text-right">${p.wins}–${p.losses}</td>
+          <td class="px-gutter-md py-gutter-sm font-mono text-mono-md tabular-nums text-right text-light-on-surface-variant">${winPct}%</td>
+          <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-light-primary tabular-nums text-right">${Number(p.rating).toFixed(2)}</td>
+        </tr>
+      `;}).join('');
+    }
+
+    async function handleHeaderLogout() {
+      try { await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }); } catch {}
+      renderLoggedOutHeader();
+    }
+
+    function renderLoggedOutHeader() {
+      const slot = document.getElementById('nav-auth-slot');
+      if (!slot) return;
+      slot.innerHTML = `
+        <a href="/login" class="inline-flex items-center justify-center px-gutter-md py-gutter-sm min-h-[40px] rounded border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container text-light-on-surface font-label text-label-md transition-colors duration-state-change">Login</a>
+        <a href="/signup" class="inline-flex items-center justify-center px-gutter-md py-gutter-sm min-h-[40px] rounded bg-light-secondary-container text-light-primary hover:bg-light-primary hover:text-light-on-primary font-label text-label-md transition-colors duration-state-change">Sign Up</a>
+      `;
+    }
+
+    function renderLoggedInHeader(user) {
+      const slot = document.getElementById('nav-auth-slot');
+      if (!slot) return;
+      const safeName = String(user.fullName || user.email || 'Player').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      slot.innerHTML = `
+        <div class="relative">
+          <button type="button" onclick="document.getElementById('user-menu-dropdown').classList.toggle('hidden')" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm min-h-[40px] rounded border border-light-outline-variant bg-light-surface-container-low hover:bg-light-surface-container text-light-on-surface font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">account_circle</span>
+            <span>${safeName}</span>
+            <span class="material-symbols-outlined text-[16px] text-light-on-surface-variant" aria-hidden="true">expand_more</span>
+          </button>
+          <div id="user-menu-dropdown" class="hidden absolute right-0 mt-gutter-xs w-48 rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-lg py-gutter-xs z-40">
+            <a href="/dashboard#profile" class="block px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface hover:bg-light-surface-container">My Profile</a>
+            <a href="/dashboard" class="block px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface hover:bg-light-surface-container">My Dashboard</a>
+            <button type="button" onclick="handleHeaderLogout()" class="w-full text-left px-gutter-md py-gutter-sm font-body text-body-sm text-light-error hover:bg-light-surface-container border-t border-light-outline-variant">Logout</button>
+          </div>
+        </div>
+      `;
+    }
+
+    async function initHeaderAuth() {
+      if (!location.protocol.startsWith('http')) return;
+      try {
+        const res = await fetch('/api/auth/me', { credentials: 'same-origin' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && data.user) renderLoggedInHeader(data.user);
+        else renderLoggedOutHeader();
+      } catch {}
+    }
+
+    initHeaderAuth();
+    document.getElementById('rank-sport-select').addEventListener('change', renderRankings);
+    document.getElementById('rank-city-select').addEventListener('change', renderRankings);
+    document.getElementById('rank-tier-select').addEventListener('change', renderRankings);
+    document.getElementById('rank-search').addEventListener('input', renderRankings);
+    renderRankings();
+  </script>
+
+
+</body></html>

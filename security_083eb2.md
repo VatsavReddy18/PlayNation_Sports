@@ -1,0 +1,5 @@
+# Security notes
+
+Accounts, profiles, roles, bcrypt password hashes, hashed session IDs and hashed password-reset tokens are stored in `storage/playnation.sqlite`. Session IDs are held only in HttpOnly, SameSite=Lax cookies and are never placed in browser localStorage. In production, set `NODE_ENV=production` to add the Secure cookie attribute and terminate HTTPS correctly. Login attempts are rate-limited per client address and normalized email in this single-process development server.
+
+Mutating auth requests validate the Origin host. Public signup always assigns `player`; administrator role assignment requires an existing admin session or the local `admin:promote` command, with an audit row for API role changes. Password reset tokens are random, stored hashed, expire in 30 minutes and are single use. In development only, the reset response returns the token for local testing. Production currently has no email sender, so it does not expose a reset token and does not claim to send email. No email verification is implemented. The app is not a substitute for a production security or legal review.

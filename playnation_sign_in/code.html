@@ -1,0 +1,411 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | PlayNation</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'lime-accent': '#C8F169',
+        'on-lime-accent': '#143800',
+        'primary-90': '#B7F391',
+        'success': '#1B6E2D',
+        'on-success': '#FFFFFF',
+        'warning': '#8C5000',
+        'on-warning': '#FFFFFF',
+        'light-primary': '#235502',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#3B6E1C',
+        'light-on-primary-container': '#B3EF8D',
+        'light-secondary': '#4F6540',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D1EBBB',
+        'light-on-secondary-container': '#546B45',
+        'light-tertiary': '#7D2B5D',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-background': '#F8FBEF',
+        'light-on-background': '#191D16',
+        'light-surface': '#F8FBEF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F2F5EA',
+        'light-surface-container': '#EDEFE4',
+        'light-surface-container-high': '#E7E9DE',
+        'light-surface-container-highest': '#E1E4D9',
+        'light-on-surface': '#191D16',
+        'light-on-surface-variant': '#42493C',
+        'light-outline': '#6F7567',
+        'light-outline-variant': '#C2C9B8',
+        'dark-primary': '#9CD677',
+        'dark-on-primary': '#143800',
+        'dark-primary-container': '#3B6E1C',
+        'dark-on-primary-container': '#B3EF8D',
+        'dark-surface': '#11140E',
+        'dark-surface-container-low': '#191D16',
+        'dark-surface-container': '#1D211A',
+        'dark-surface-container-high': '#282B24',
+        'dark-on-surface': '#E1E4D9',
+        'dark-on-surface-variant': '#C2C9B8',
+        'dark-outline': '#8C9383',
+        'dark-outline-variant': '#42493C',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Lexend"', 'sans-serif'],
+        'headline': ['"Lexend"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-lg': ['24px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@600;700&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500&display=swap" rel="stylesheet"><link rel="stylesheet" href="/playnation_all_in_one_app/components/baseline.css"><meta name="description" content="Sign in to your PlayNation account to discover tournaments, follow scores, and manage your player profile.">
+<script type="module" src="/playnation_all_in_one_app/components/playnation-shell.js"></script>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased baseline-auth">
+  <div class="min-h-[1024px] flex flex-col bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Minimal Auth Header -->
+    <header class="bg-light-surface-container-lowest border-b border-light-outline-variant">
+      <div class="max-w-7xl mx-auto px-page-margin h-16 flex items-center justify-between gap-gutter-md">
+        <a href="/" class="flex items-center gap-gutter-sm text-light-primary">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-light-primary text-lime-accent">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">sports</span>
+          </span>
+          <span class="font-headline text-title-lg text-light-on-surface tracking-tight" data-design-text-token="title-lg">PlayNation</span>
+        </a>
+        <a href="/" class="inline-flex items-center gap-gutter-xs font-label text-label-md text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+          <span>Back to PlayNation home</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Centered Auth Card -->
+    <main class="flex-1 flex items-center justify-center px-page-margin py-gutter-xl">
+      <div class="w-full max-w-md bg-light-surface-container-lowest border border-light-outline-variant rounded-lg overflow-hidden">
+        <!-- Dark Athletic Accent Strip -->
+        <div class="bg-dark-surface text-dark-on-surface px-gutter-xl py-gutter-lg border-b border-dark-outline-variant">
+          <div class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container-high border border-dark-outline-variant mb-gutter-sm">
+            <span class="w-2 h-2 rounded-full bg-lime-accent"></span>
+            <span class="font-label text-label-sm text-lime-accent">PLAYNATION SPORTS PLATFORM</span>
+          </div>
+          <h1 class="font-headline text-headline-sm sm:text-headline-md text-dark-on-surface" data-design-text-token="headline-md">Sign in to PlayNation</h1>
+          <p class="font-body text-body-sm text-dark-on-surface-variant mt-gutter-xs" data-design-text-token="body-sm">
+            Access tournaments, live scores, rankings, and court bookings.
+          </p>
+        </div>
+
+        <form id="login-form" class="p-gutter-xl flex flex-col gap-gutter-md" novalidate>
+          <div id="login-alert" role="alert" class="hidden px-gutter-md py-gutter-sm rounded border border-light-error bg-light-surface-container-low text-light-error font-body text-body-sm"></div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="login-email" class="font-label text-label-md text-light-on-surface">Email address</label>
+            <input id="login-email" name="email" type="email" required autocomplete="email" placeholder="you@example.com" class="w-full rounded border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md py-gutter-sm px-gutter-md min-h-[44px] focus:border-light-primary focus:ring-light-primary">
+<p id="login-email-error" class="pn-field-error" role="status"></p>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <label for="login-password" class="font-label text-label-md text-light-on-surface">Password</label>
+              <span class="pn-coming-soon">Password reset ? Coming soon</span>
+            </div>
+            <div class="relative">
+              <input id="login-password" name="password" type="password" required autocomplete="current-password" placeholder="Enter your password" class="w-full rounded border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md py-gutter-sm pl-gutter-md pr-11 min-h-[44px] focus:border-light-primary focus:ring-light-primary">
+              <button type="button" onclick="togglePassword(&#39;login-password&#39;, &#39;login-eye&#39;)" aria-label="Toggle password visibility" class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 inline-flex items-center justify-center rounded text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container">
+                <span id="login-eye" class="material-symbols-outlined text-[20px]" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+<p id="login-password-error" class="pn-field-error" role="status"></p>
+          </div>
+
+          <label class="inline-flex items-center gap-gutter-sm cursor-pointer select-none">
+            <input id="login-remember" type="checkbox" class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
+            <span class="font-body text-body-sm text-light-on-surface-variant">Keep me signed in for 30 days</span>
+          </label>
+
+          <button id="login-submit" type="submit" class="w-full mt-gutter-xs inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm min-h-[44px] rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container hover:text-light-on-primary-container font-label text-label-lg transition-colors duration-state-change">
+            <span>Sign In</span>
+          </button>
+
+          <p class="text-center font-body text-body-sm text-light-on-surface-variant pt-gutter-sm border-t border-light-outline-variant">
+            New to PlayNation?
+            <a href="/signup" class="font-label text-label-md text-light-primary hover:underline ml-gutter-xs">Create an account</a>
+          </p>
+        </form>
+      </div>
+    </main>
+
+    <!-- Forgot / Reset Password Modal -->
+    <dialog id="reset-modal" class="w-full max-w-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg text-light-on-surface shadow-xl backdrop:bg-dark-surface/60">
+      <header class="flex items-start justify-between gap-gutter-md pb-gutter-md border-b border-light-outline-variant">
+        <div>
+          <h2 class="font-headline text-title-lg text-light-on-surface">Reset your password</h2>
+          <p class="font-body text-body-sm text-light-on-surface-variant">Generate a single-use 30-minute reset token.</p>
+        </div>
+        <button type="button" onclick="document.getElementById(&#39;reset-modal&#39;).close()" aria-label="Close dialog" class="inline-flex items-center justify-center w-8 h-8 rounded-full hover:bg-light-surface-container text-light-on-surface-variant">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
+      </header>
+
+      <div class="py-gutter-md flex flex-col gap-gutter-md">
+        <div id="reset-status" class="hidden px-gutter-md py-gutter-sm rounded bg-light-secondary-container text-light-on-secondary-container font-body text-body-sm"></div>
+        <div id="reset-error" class="hidden px-gutter-md py-gutter-sm rounded border border-light-error bg-light-surface-container-low text-light-error font-body text-body-sm"></div>
+
+        <!-- Step 1: Request Token -->
+        <form id="reset-request-form" class="flex flex-col gap-gutter-sm">
+          <label for="reset-email" class="font-label text-label-md text-light-on-surface">Account email</label>
+          <div class="flex gap-gutter-sm">
+            <input id="reset-email" type="email" required placeholder="you@example.com" class="flex-1 rounded border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md py-gutter-xs px-gutter-md min-h-[40px] focus:border-light-primary focus:ring-light-primary">
+            <button type="submit" class="px-gutter-md py-gutter-xs min-h-[40px] rounded bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container">Request Token</button>
+          </div>
+        </form>
+
+        <!-- Step 2: Confirm Token + New Password -->
+        <form id="reset-confirm-form" class="flex flex-col gap-gutter-sm pt-gutter-md border-t border-light-outline-variant">
+          <label for="reset-token" class="font-label text-label-md text-light-on-surface">Reset token</label>
+          <input id="reset-token" type="text" required placeholder="Paste reset token" class="w-full rounded border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-mono text-mono-sm py-gutter-xs px-gutter-md min-h-[40px] focus:border-light-primary focus:ring-light-primary">
+
+          <label for="reset-new-password" class="font-label text-label-md text-light-on-surface">New password (8+ characters)</label>
+          <input id="reset-new-password" type="password" required minlength="8" placeholder="Enter new password" class="w-full rounded border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md py-gutter-xs px-gutter-md min-h-[40px] focus:border-light-primary focus:ring-light-primary">
+
+          <button type="submit" class="mt-gutter-xs w-full px-gutter-lg py-gutter-sm min-h-10 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container">Update Password</button>
+        </form>
+      </div>
+    </dialog>
+
+    <!-- Minimal Footer -->
+    <footer class="border-t border-light-outline-variant bg-light-surface-container-low">
+      <div class="max-w-7xl mx-auto px-page-margin py-gutter-md flex flex-col sm:flex-row items-center justify-between gap-gutter-sm">
+        <p class="font-body text-body-sm text-light-on-surface-variant">PlayNation · Secure Session Authentication</p>
+        <div class="flex items-center gap-gutter-md">
+          <a href="/" class="font-label text-label-sm text-light-on-surface-variant hover:text-light-primary">Discover</a>
+          <a href="/signup" class="font-label text-label-sm text-light-primary hover:underline">Sign Up</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    function safeNextUrl(user) {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const next = params.get('next') || params.get('redirect') || '';
+        if (next) {
+          const target = new URL(next, window.location.origin);
+          if (target.origin === window.location.origin) return `${target.pathname}${target.search}${target.hash}`;
+        }
+      } catch {}
+      const role = user?.role;
+      return role === 'admin' ? '/dashboard' : role === 'host' ? '/host' : '/discover';
+    }
+
+    function togglePassword(inputId, iconId) {
+      const input = document.getElementById(inputId);
+      const icon = document.getElementById(iconId);
+      if (!input || !icon) return;
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      icon.textContent = show ? 'visibility_off' : 'visibility';
+    }
+
+    function openResetModal() {
+      const email = document.getElementById('login-email').value.trim();
+      if (email) document.getElementById('reset-email').value = email;
+      document.getElementById('reset-status').classList.add('hidden');
+      document.getElementById('reset-error').classList.add('hidden');
+      document.getElementById('reset-modal').showModal();
+    }
+
+    async function checkExistingSession() {
+      if (window.location.protocol === 'file:') return;
+      try {
+        const res = await fetch('/api/auth/me', { credentials: 'same-origin' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && data.user) {
+          sessionStorage.setItem('pn-skip-loader','1');
+          window.location.replace(safeNextUrl(data.user));
+        }
+      } catch {}
+    }
+
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const alertBox = document.getElementById('login-alert');
+      const btn = document.getElementById('login-submit');
+      alertBox.classList.add('hidden');
+      const emailError = document.getElementById('login-email-error');
+      const passwordError = document.getElementById('login-password-error');
+      emailError.textContent = ''; passwordError.textContent = '';
+
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
+      const remember = document.getElementById('login-remember').checked;
+
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { emailError.textContent = 'Enter a valid email address.'; return; }
+      if (!password) { passwordError.textContent = 'Enter your password.'; return; }
+
+      btn.disabled = true;
+      btn.textContent = 'Signing in...';
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({ email, password, remember })
+        });
+        if (!(res.headers.get('content-type') || '').includes('application/json')) throw new Error(`The authentication API returned an unexpected response (HTTP ${res.status}). Start the backend with npm start.`);
+        const data = await res.json();
+        if (!res.ok) {
+          const message = data.error?.message || data.error || 'Email or password is incorrect.';
+          if (res.status === 401) passwordError.textContent = 'Email or password is incorrect.';
+          else { alertBox.textContent = message; alertBox.classList.remove('hidden'); }
+          btn.disabled = false;
+          btn.textContent = 'Sign In';
+          return;
+        }
+        sessionStorage.setItem('pn-skip-loader','1');
+        window.location.replace(safeNextUrl(data.user));
+      } catch (error) {
+        alertBox.textContent = error instanceof TypeError
+          ? 'Server unreachable. Check your connection and try again.'
+          : (error.message || 'Unable to complete sign in.');
+        alertBox.classList.remove('hidden');
+        btn.disabled = false;
+        btn.textContent = 'Sign In';
+      }
+    });
+
+    document.getElementById('reset-request-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const statusBox = document.getElementById('reset-status');
+      const errBox = document.getElementById('reset-error');
+      statusBox.classList.add('hidden');
+      errBox.classList.add('hidden');
+
+      const email = document.getElementById('reset-email').value.trim();
+      try {
+        const res = await fetch('/api/auth/password-reset/request', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({ email })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          errBox.textContent = data.error?.message || data.error || 'Could not create reset request.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+        if (data.devResetToken) {
+          document.getElementById('reset-token').value = data.devResetToken;
+          statusBox.textContent = `Local dev reset token generated and filled below: ${data.devResetToken}`;
+        } else {
+          statusBox.textContent = 'If an account matches that email, a single-use reset token has been generated.';
+        }
+        statusBox.classList.remove('hidden');
+      } catch {
+        errBox.textContent = 'Server unreachable.';
+        errBox.classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('reset-confirm-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const statusBox = document.getElementById('reset-status');
+      const errBox = document.getElementById('reset-error');
+      statusBox.classList.add('hidden');
+      errBox.classList.add('hidden');
+
+      const token = document.getElementById('reset-token').value.trim();
+      const newPassword = document.getElementById('reset-new-password').value;
+      try {
+        const res = await fetch('/api/auth/password-reset/confirm', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({ token, newPassword })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          errBox.textContent = data.error?.message || data.error || 'Password reset failed.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+        statusBox.textContent = 'Password updated! You can now sign in with your new password.';
+        statusBox.classList.remove('hidden');
+        document.getElementById('reset-confirm-form').reset();
+      } catch {
+        errBox.textContent = 'Server unreachable.';
+        errBox.classList.remove('hidden');
+      }
+    });
+
+    checkExistingSession();
+  </script>
+
+
+</body></html>

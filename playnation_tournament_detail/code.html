@@ -1,0 +1,692 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tournament Details | PlayNation</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'lime-accent': '#C8F169',
+        'on-lime-accent': '#143800',
+        'primary-90': '#B7F391',
+        'success': '#1B6E2D',
+        'on-success': '#FFFFFF',
+        'warning': '#8C5000',
+        'on-warning': '#FFFFFF',
+        'light-primary': '#235502',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#3B6E1C',
+        'light-on-primary-container': '#B3EF8D',
+        'light-secondary': '#4F6540',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D1EBBB',
+        'light-on-secondary-container': '#546B45',
+        'light-tertiary': '#7D2B5D',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-background': '#F8FBEF',
+        'light-on-background': '#191D16',
+        'light-surface': '#F8FBEF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F2F5EA',
+        'light-surface-container': '#EDEFE4',
+        'light-surface-container-high': '#E7E9DE',
+        'light-surface-container-highest': '#E1E4D9',
+        'light-on-surface': '#191D16',
+        'light-on-surface-variant': '#42493C',
+        'light-outline': '#6F7567',
+        'light-outline-variant': '#C2C9B8',
+        'dark-primary': '#9CD677',
+        'dark-on-primary': '#143800',
+        'dark-primary-container': '#3B6E1C',
+        'dark-on-primary-container': '#B3EF8D',
+        'dark-surface': '#11140E',
+        'dark-surface-container-low': '#191D16',
+        'dark-surface-container': '#1D211A',
+        'dark-surface-container-high': '#282B24',
+        'dark-on-surface': '#E1E4D9',
+        'dark-on-surface-variant': '#C2C9B8',
+        'dark-outline': '#8C9383',
+        'dark-outline-variant': '#42493C',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Lexend"', 'sans-serif'],
+        'headline': ['"Lexend"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-lg': ['24px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@600;700&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+<meta name="description" content="View event information, divisions, schedule, and results in the PlayNation tournament demo.">
+<link rel="stylesheet" href="/playnation_all_in_one_app/components/baseline.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script type="module" src="/playnation_all_in_one_app/components/playnation-shell.js"></script>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Shared App Shell Header -->
+    <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant">
+      <div class="max-w-7xl mx-auto px-page-margin h-16 flex items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-xl">
+          <a href="/discover" class="flex items-center gap-gutter-sm text-light-primary">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-light-primary text-lime-accent">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">sports_tennis</span>
+            </span>
+            <span class="font-headline text-title-lg text-light-on-surface tracking-tight" data-design-text-token="title-lg">PLAYNATION</span>
+          </a>
+
+          <nav aria-label="Primary" class="hidden md:flex items-center gap-gutter-xs">
+            <a href="/discover" class="px-gutter-md py-gutter-sm rounded bg-light-secondary-container text-light-primary font-label text-label-lg">
+              <span data-design-text-token="label-lg">Discover</span>
+            </a>
+            <a href="/live" class="px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Live Matches</span>
+            </a>
+            <a href="/rankings" class="px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Rankings</span>
+            </a>
+            <a href="/dashboard" class="px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Dashboard</span>
+            </a>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <div id="nav-auth-slot" class="flex items-center gap-gutter-sm">
+            <a href="/login" class="inline-flex items-center justify-center px-gutter-md py-gutter-sm min-h-[40px] rounded border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container text-light-on-surface font-label text-label-md transition-colors duration-state-change">Login</a>
+            <a href="/signup" class="inline-flex items-center justify-center px-gutter-md py-gutter-sm min-h-[40px] rounded bg-light-secondary-container text-light-primary hover:bg-light-primary hover:text-light-on-primary font-label text-label-md transition-colors duration-state-change">Sign Up</a>
+          </div>
+          <a href="/host" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="hidden sm:inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm min-h-[40px] rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container hover:text-light-on-primary-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_circle</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Host Tournament</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Detail Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-page-margin py-gutter-xl flex flex-col gap-gutter-xl">
+
+      <div class="flex flex-col gap-gutter-md">
+        <a href="/discover" class="inline-flex items-center gap-gutter-xs self-start font-label text-label-md text-light-primary hover:underline">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+          <span data-design-text-token="label-md">Back to Upcoming India Tournaments</span>
+        </a>
+
+        <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-sm">
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <span id="det-status" class="px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm" data-design-text-token="label-sm">OPEN REGISTRATION</span>
+              <span id="det-sanction" class="font-label text-label-md text-light-primary" data-design-text-token="label-md">Pickleball · AIPA Tier-1</span>
+            </div>
+            <h1 id="det-title" class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Bengaluru Open Pickleball Championship</h1>
+            <p id="det-meta" class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+              Padukone–Dravid CSE, Yelahanka, Bengaluru · Upcoming · UPI: playnation.blr@okaxis
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-gutter-lg">
+            <div class="flex items-center gap-gutter-lg pr-gutter-lg border-r border-light-outline-variant">
+              <div>
+                <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Entry Fee</p>
+                <p id="det-fee" class="font-mono text-mono-lg text-light-on-surface tabular-nums" data-design-text-token="mono-lg">₹1,200</p>
+              </div>
+              <div>
+                <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Registered</p>
+                <p id="total-spots" class="font-mono text-mono-lg text-light-primary tabular-nums" data-design-text-token="mono-lg">112 / 128</p>
+              </div>
+            </div>
+            <button type="button" onclick="openDetailRegModal()" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm min-h-[44px] rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container hover:text-light-on-primary-container transition-colors duration-state-change">
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Register via UPI</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Tabs -->
+      <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" class="w-full">
+        <div role="tablist" aria-label="Tournament sections" class="flex flex-wrap items-center gap-gutter-sm border-b border-light-outline-variant mb-gutter-lg">
+          <button role="tab" id="tab-divisions" aria-selected="true" aria-controls="panel-divisions" tabindex="0" onclick="switchTab(&#39;divisions&#39;)" class="tab-btn px-gutter-md py-gutter-sm border-b-2 border-light-primary text-light-primary font-label text-label-lg">
+            <span data-design-text-token="label-lg">Divisions (4)</span>
+          </button>
+          <button role="tab" id="tab-schedule" aria-selected="false" aria-controls="panel-schedule" tabindex="-1" onclick="switchTab(&#39;schedule&#39;)" class="tab-btn px-gutter-md py-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-label text-label-lg">
+            <span data-design-text-token="label-lg">Schedule &amp; Courts</span>
+          </button>
+          <button role="tab" id="tab-bracket" aria-selected="false" aria-controls="panel-bracket" tabindex="-1" onclick="switchTab(&#39;bracket&#39;)" class="tab-btn px-gutter-md py-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-label text-label-lg">
+            <span data-design-text-token="label-lg">Bracket Preview</span>
+          </button>
+          <button role="tab" id="tab-teams" aria-selected="false" aria-controls="panel-teams" tabindex="-1" onclick="switchTab(&#39;teams&#39;)" class="tab-btn px-gutter-md py-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-label text-label-lg">
+            <span id="teams-tab-label" data-design-text-token="label-lg">Registered Teams (5)</span>
+          </button>
+          <button role="tab" id="tab-partners" aria-selected="false" aria-controls="panel-partners" tabindex="-1" onclick="switchTab(&#39;partners&#39;)" class="tab-btn px-gutter-md py-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-label text-label-lg">
+            <span data-design-text-token="label-lg">Need a Partner</span>
+          </button>
+          <button role="tab" id="tab-results" aria-selected="false" aria-controls="panel-results" tabindex="-1" onclick="switchTab(&#39;results&#39;)" class="tab-btn px-gutter-md py-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-label text-label-lg">
+            <span data-design-text-token="label-lg">Results &amp; Medals</span>
+          </button>
+        </div>
+
+        <!-- Panel 1: Divisions -->
+        <div role="tabpanel" id="panel-divisions" aria-labelledby="tab-divisions" class="tab-panel grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
+          <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <h3 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Men&#39;s Doubles 4.5</h3>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">08:30 AM IST · Round Robin + Medal Playoff</p>
+              </div>
+              <span class="font-mono text-mono-md text-light-primary tabular-nums" data-design-text-token="mono-md">28 / 32</span>
+            </div>
+            <div class="flex items-center justify-between pt-gutter-sm border-t border-light-outline-variant">
+              <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">AIPA 4.25 – 4.75</span>
+              <button type="button" onclick="openDivisionReg(&#39;Men\&#39;s Doubles 4.5&#39;)" class="font-label text-label-lg text-light-primary hover:underline">Register Division</button>
+            </div>
+          </article>
+
+          <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <h3 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Mixed Doubles 4.0</h3>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">09:30 AM IST · Round Robin + Medal Playoff</p>
+              </div>
+              <span class="font-mono text-mono-md text-light-primary tabular-nums" data-design-text-token="mono-md">30 / 32</span>
+            </div>
+            <div class="flex items-center justify-between pt-gutter-sm border-t border-light-outline-variant">
+              <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">AIPA 3.75 – 4.25</span>
+              <button type="button" onclick="openDivisionReg(&#39;Mixed Doubles 4.0&#39;)" class="font-label text-label-lg text-light-primary hover:underline">Register Division</button>
+            </div>
+          </article>
+
+          <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <h3 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Women&#39;s Singles Open</h3>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">02:00 PM IST · Double Elimination</p>
+              </div>
+              <span class="font-mono text-mono-md text-light-primary tabular-nums" data-design-text-token="mono-md">22 / 24</span>
+            </div>
+            <div class="flex items-center justify-between pt-gutter-sm border-t border-light-outline-variant">
+              <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Prize Pool · ₹50,000</span>
+              <button type="button" onclick="openDivisionReg(&#39;Women\&#39;s Singles Open&#39;)" class="font-label text-label-lg text-light-primary hover:underline">Register Division</button>
+            </div>
+          </article>
+
+          <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <h3 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Men&#39;s Singles Open</h3>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">03:30 PM IST · Double Elimination</p>
+              </div>
+              <span class="font-mono text-mono-md text-light-primary tabular-nums" data-design-text-token="mono-md">19 / 24</span>
+            </div>
+            <div class="flex items-center justify-between pt-gutter-sm border-t border-light-outline-variant">
+              <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Prize Pool · ₹50,000</span>
+              <button type="button" onclick="openDivisionReg(&#39;Men\&#39;s Singles Open&#39;)" class="font-label text-label-lg text-light-primary hover:underline">Register Division</button>
+            </div>
+          </article>
+        </div>
+
+        <!-- Panel 2: Schedule & Courts -->
+        <div role="tabpanel" id="panel-schedule" aria-labelledby="tab-schedule" class="tab-panel hidden">
+          <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="w-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                <tr>
+                  <th class="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant">Time (IST)</th>
+                  <th class="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant">Court</th>
+                  <th class="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant">Division</th>
+                  <th class="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant">Matchup</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-light-outline-variant">
+                <tr>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-md tabular-nums">08:30 AM</td>
+                  <td class="px-gutter-md py-gutter-sm font-label text-label-md text-light-primary">Court 1</td>
+                  <td class="px-gutter-md py-gutter-sm font-body text-body-md">Men&#39;s Doubles 4.5</td>
+                  <td class="px-gutter-md py-gutter-sm font-body text-body-md">Sharma / Nair vs. Verma / Kulkarni</td>
+                </tr>
+                <tr>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-md tabular-nums">09:15 AM</td>
+                  <td class="px-gutter-md py-gutter-sm font-label text-label-md text-light-primary">Court 2</td>
+                  <td class="px-gutter-md py-gutter-sm font-body text-body-md">Mixed Doubles 4.0</td>
+                  <td class="px-gutter-md py-gutter-sm font-body text-body-md">Rao / Menon vs. Iyer / Deshmukh</td>
+                </tr>
+                <tr>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-md tabular-nums">10:00 AM</td>
+                  <td class="px-gutter-md py-gutter-sm font-label text-label-md text-light-primary">Court 4</td>
+                  <td class="px-gutter-md py-gutter-sm font-body text-body-md">Women&#39;s Singles Open</td>
+                  <td class="px-gutter-md py-gutter-sm font-body text-body-md">Ananya Rao vs. Meera Krishnan</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Panel 3: Bracket Preview -->
+        <div role="tabpanel" id="panel-bracket" aria-labelledby="tab-bracket" class="tab-panel hidden">
+          <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg grid grid-cols-1 md:grid-cols-3 gap-gutter-lg">
+            <div class="flex flex-col gap-gutter-md">
+              <h3 class="font-label text-label-md text-light-on-surface-variant uppercase">Quarterfinals</h3>
+              <div class="p-gutter-md rounded border border-light-outline-variant bg-light-surface-container-low flex flex-col gap-gutter-xs">
+                <div class="flex justify-between font-body text-body-md"><span>#1 Sharma / Nair</span><span class="font-mono text-mono-md tabular-nums">11, 11</span></div>
+                <div class="flex justify-between font-body text-body-md text-light-on-surface-variant"><span>#8 Joshi / Bhat</span><span class="font-mono text-mono-md tabular-nums">6, 8</span></div>
+              </div>
+              <div class="p-gutter-md rounded border border-light-outline-variant bg-light-surface-container-low flex flex-col gap-gutter-xs">
+                <div class="flex justify-between font-body text-body-md"><span>#4 Verma / Kulkarni</span><span class="font-mono text-mono-md tabular-nums">11, 9, 11</span></div>
+                <div class="flex justify-between font-body text-body-md text-light-on-surface-variant"><span>#5 Iyer / Menon</span><span class="font-mono text-mono-md tabular-nums">8, 11, 7</span></div>
+              </div>
+            </div>
+            <div class="flex flex-col gap-gutter-md justify-center">
+              <h3 class="font-label text-label-md text-light-on-surface-variant uppercase">Semifinal · Live</h3>
+              <div class="p-gutter-md rounded border-2 border-light-primary bg-light-surface-container-lowest flex flex-col gap-gutter-xs">
+                <div class="flex justify-between font-body text-body-md font-semibold"><span>#1 Sharma / Nair</span><span class="font-mono text-mono-md text-light-primary tabular-nums">11 · 8</span></div>
+                <div class="flex justify-between font-body text-body-md"><span>#4 Verma / Kulkarni</span><span class="font-mono text-mono-md tabular-nums">7 · 6</span></div>
+                <a href="/live" class="mt-gutter-xs font-label text-label-sm text-light-primary hover:underline">Open Live Court →</a>
+              </div>
+            </div>
+            <div class="flex flex-col gap-gutter-md justify-center">
+              <h3 class="font-label text-label-md text-light-on-surface-variant uppercase">Championship Final</h3>
+              <div class="p-gutter-md rounded border border-light-outline-variant bg-light-surface-container-low flex flex-col gap-gutter-xs">
+                <div class="flex justify-between font-body text-body-md text-light-on-surface-variant"><span>Winner SF1</span><span class="font-mono text-mono-md tabular-nums">—</span></div>
+                <div class="flex justify-between font-body text-body-md text-light-on-surface-variant"><span>Winner SF2</span><span class="font-mono text-mono-md tabular-nums">—</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel 4: Registered Teams -->
+        <div role="tabpanel" id="panel-teams" aria-labelledby="tab-teams" class="tab-panel hidden">
+          <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="w-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                <tr>
+                  <th class="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant">Seed</th>
+                  <th class="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant">Team / Player</th>
+                  <th class="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant">Division</th>
+                  <th class="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant text-right">Rating</th>
+                </tr>
+              </thead>
+              <tbody id="registered-teams-body" class="divide-y divide-light-outline-variant">
+                <tr><td class="px-gutter-md py-gutter-sm font-mono text-mono-md tabular-nums">#1</td><td class="px-gutter-md py-gutter-sm font-body text-body-md">Aarav Sharma / Rohan Nair</td><td class="px-gutter-md py-gutter-sm font-body text-body-md">Men&#39;s Doubles 4.5</td><td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-light-primary tabular-nums text-right">4.72</td></tr>
+                <tr><td class="px-gutter-md py-gutter-sm font-mono text-mono-md tabular-nums">#2</td><td class="px-gutter-md py-gutter-sm font-body text-body-md">Siddharth Verma / Aditya Kulkarni</td><td class="px-gutter-md py-gutter-sm font-body text-body-md">Men&#39;s Doubles 4.5</td><td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-light-primary tabular-nums text-right">4.64</td></tr>
+                <tr><td class="px-gutter-md py-gutter-sm font-mono text-mono-md tabular-nums">#3</td><td class="px-gutter-md py-gutter-sm font-body text-body-md">Ananya Rao / Kavya Menon</td><td class="px-gutter-md py-gutter-sm font-body text-body-md">Mixed Doubles 4.0</td><td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-light-primary tabular-nums text-right">4.51</td></tr>
+                <tr><td class="px-gutter-md py-gutter-sm font-mono text-mono-md tabular-nums">#4</td><td class="px-gutter-md py-gutter-sm font-body text-body-md">Meera Krishnan</td><td class="px-gutter-md py-gutter-sm font-body text-body-md">Women&#39;s Singles Open</td><td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-light-primary tabular-nums text-right">5.12</td></tr>
+                <tr><td class="px-gutter-md py-gutter-sm font-mono text-mono-md tabular-nums">#5</td><td class="px-gutter-md py-gutter-sm font-body text-body-md">Vikramaditya Singh</td><td class="px-gutter-md py-gutter-sm font-body text-body-md">Men&#39;s Singles Open</td><td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-light-primary tabular-nums text-right">5.04</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Panel 5: Need a Partner -->
+        <div role="tabpanel" id="panel-partners" aria-labelledby="tab-partners" class="tab-panel hidden">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+            <div class="lg:col-span-5 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+              <h3 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Post Partner Request</h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Looking for a doubles partner in this India event? Post your division and rating.</p>
+              <form id="partner-post-form" class="flex flex-col gap-gutter-sm">
+                <div>
+                  <label for="pf-name" class="block font-label text-label-sm mb-gutter-xs">Player Name</label>
+                  <input id="pf-name" type="text" required placeholder="e.g. Aarav Sharma" class="w-full rounded border-light-outline-variant font-body text-body-md">
+                </div>
+                <div class="grid grid-cols-2 gap-gutter-sm">
+                  <div>
+                    <label for="pf-division" class="block font-label text-label-sm mb-gutter-xs">Division</label>
+                    <select id="pf-division" class="w-full rounded border-light-outline-variant font-body text-body-md">
+                      <option>Men&#39;s Doubles 4.5</option>
+                      <option>Mixed Doubles 4.0</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="pf-rating" class="block font-label text-label-sm mb-gutter-xs">Rating</label>
+                    <input id="pf-rating" type="number" step="0.01" value="4.68" class="w-full rounded border-light-outline-variant font-mono text-mono-md">
+                  </div>
+                </div>
+                <button type="submit" class="mt-gutter-xs px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container">Post to Partner Board</button>
+              </form>
+            </div>
+            <div class="lg:col-span-7 flex flex-col gap-gutter-sm" id="partner-board-list"></div>
+          </div>
+        </div>
+
+        <!-- Panel 6: Results & Medals -->
+        <div role="tabpanel" id="panel-results" aria-labelledby="tab-results" class="tab-panel hidden">
+          <div id="event-results-list" class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md"></div>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- Shared Footer -->
+    <footer class="border-t border-light-outline-variant bg-light-surface-container-low mt-auto">
+      <div class="max-w-7xl mx-auto px-page-margin py-gutter-lg flex flex-col sm:flex-row items-center justify-between gap-gutter-md">
+        <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">PLAYNATION India · Zero-Fee UPI Registration &amp; Live Scoring</p>
+        <div class="flex items-center gap-gutter-lg">
+          <a href="/live" class="font-label text-label-md text-light-on-surface-variant hover:text-light-primary">Live Courts</a>
+          <a href="/rankings" class="font-label text-label-md text-light-on-surface-variant hover:text-light-primary">Official Rankings</a>
+          <a href="/dashboard" class="font-label text-label-md text-light-on-surface-variant hover:text-light-primary">Player &amp; Director Portal</a>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Register Team + UPI Modal -->
+    <dialog id="detail-register-modal" data-component-id="modal-standard" data-component-type="modal" data-component-variant="standard" class="w-full max-w-lg rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg text-light-on-surface shadow-xl backdrop:bg-dark-surface/60">
+      <header class="flex items-start justify-between gap-gutter-md pb-gutter-md border-b border-light-outline-variant">
+        <div>
+          <h2 id="det-reg-title" class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Register &amp; Pay via UPI</h2>
+          <p id="det-reg-sub" class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Instant roster addition with ₹0 gateway fee</p>
+        </div>
+        <button type="button" onclick="document.getElementById(&#39;detail-register-modal&#39;).close()" aria-label="Close dialog" class="inline-flex items-center justify-center w-8 h-8 rounded-full hover:bg-light-surface-container text-light-on-surface-variant">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
+      </header>
+      <form id="detail-reg-form" class="py-gutter-md flex flex-col gap-gutter-md">
+        <div>
+          <label for="detail-team-name" class="block font-label text-label-md text-light-on-surface mb-gutter-xs">Team / Player Name</label>
+          <input id="detail-team-name" type="text" required placeholder="e.g. Aarav Sharma / Kabir Mehta" class="w-full rounded border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md focus:border-light-primary focus:ring-light-primary">
+        </div>
+        <div class="grid grid-cols-2 gap-gutter-md">
+          <div>
+            <label for="detail-division" class="block font-label text-label-md text-light-on-surface mb-gutter-xs">Division</label>
+            <select id="detail-division" class="w-full rounded border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md focus:border-light-primary focus:ring-light-primary">
+              <option>Men&#39;s Doubles 4.5</option>
+              <option>Mixed Doubles 4.0</option>
+              <option>Women&#39;s Singles Open</option>
+              <option>Men&#39;s Singles Open</option>
+            </select>
+          </div>
+          <div>
+            <label for="detail-rating" class="block font-label text-label-md text-light-on-surface mb-gutter-xs">Player Rating</label>
+            <input id="detail-rating" type="number" step="0.01" min="2.0" max="7.0" value="4.68" class="w-full rounded border-light-outline-variant bg-light-surface-container-lowest font-mono text-mono-md focus:border-light-primary focus:ring-light-primary">
+          </div>
+        </div>
+        <div class="p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-gutter-xs">
+          <div class="flex justify-between font-label text-label-md"><span>UPI ID: <span id="det-upi-id" class="font-mono">playnation.blr@okaxis</span></span><span id="det-upi-amt" class="font-mono">₹1,200</span></div>
+          <label for="det-utr" class="block font-label text-label-sm text-light-on-surface-variant">UPI Transaction Ref / UTR</label>
+          <input id="det-utr" type="text" required class="w-full rounded border-light-outline-variant bg-light-surface-container-lowest font-mono text-mono-sm">
+        </div>
+        <footer class="pt-gutter-md border-t border-light-outline-variant flex items-center justify-end gap-gutter-sm">
+          <button type="button" onclick="document.getElementById(&#39;detail-register-modal&#39;).close()" class="px-gutter-md py-gutter-sm rounded border border-light-outline-variant text-light-on-surface font-label text-label-lg">Cancel</button>
+          <button type="submit" class="px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container hover:text-light-on-primary-container">Verify UPI &amp; Confirm</button>
+        </footer>
+      </form>
+    </dialog>
+
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'playnation_india_state_v1';
+    let state = null;
+    try { state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); } catch (e) {}
+
+    const params = new URLSearchParams(window.location.search);
+    const pathId = window.location.pathname.match(/^\/tournaments\/([^/]+)\/?$/)?.[1];
+    const reqId = decodeURIComponent(pathId || params.get('id') || 'blr-pickleball-open');
+    const currentEvent = (state && state.tournaments && state.tournaments.find(t => t.id === reqId)) || {
+      id: 'blr-pickleball-open',
+      title: 'Bengaluru Open Pickleball Championship',
+      sport: 'Pickleball',
+      sanction: 'AIPA Tier-1',
+      city: 'Bengaluru',
+      venue: 'Padukone–Dravid CSE, Yelahanka',
+      dates: 'Upcoming · IST',
+      feeInr: 1200,
+      filled: 112,
+      capacity: 128,
+      status: 'OPEN',
+      upiId: 'playnation.blr@okaxis'
+    };
+
+    if (state && state.profile) {
+      const p = state.profile.name.split(' ');
+      document.getElementById('header-profile-name').textContent = `${p.length > 1 ? p[0] + ' ' + p[1][0] + '.' : p[0]} · UPI`;
+    }
+
+    document.getElementById('det-status').textContent = currentEvent.status;
+    document.getElementById('det-sanction').textContent = `${currentEvent.sport} · ${currentEvent.sanction}`;
+    document.getElementById('det-title').textContent = currentEvent.title;
+    document.getElementById('det-meta').textContent = `${currentEvent.venue}, ${currentEvent.city} · ${currentEvent.dates} · UPI: ${currentEvent.upiId || 'playnation@okaxis'}`;
+    document.getElementById('det-fee').textContent = `₹${Number(currentEvent.feeInr).toLocaleString('en-IN')}`;
+    document.getElementById('total-spots').textContent = `${currentEvent.filled} / ${currentEvent.capacity}`;
+
+    let teamCount = 5;
+
+    function switchTab(name) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`panel-${name}`).classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isTarget = btn.id === `tab-${name}`;
+        btn.setAttribute('aria-selected', isTarget ? 'true' : 'false');
+        btn.tabIndex = isTarget ? 0 : -1;
+        btn.className = isTarget
+          ? 'tab-btn px-gutter-md py-gutter-sm border-b-2 border-light-primary text-light-primary font-label text-label-lg'
+          : 'tab-btn px-gutter-md py-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-label text-label-lg';
+      });
+    }
+
+    function openDetailRegModal() {
+      document.getElementById('detail-team-name').value = state?.profile?.name || 'Aarav Sharma';
+      document.getElementById('det-upi-id').textContent = currentEvent.upiId || 'playnation@okaxis';
+      document.getElementById('det-upi-amt').textContent = `₹${Number(currentEvent.feeInr).toLocaleString('en-IN')}`;
+      document.getElementById('det-utr').value = String(Math.floor(100000000000 + Math.random() * 899999999999));
+      document.getElementById('detail-register-modal').showModal();
+    }
+
+    function openDivisionReg(divName) {
+      document.getElementById('detail-division').value = divName;
+      openDetailRegModal();
+    }
+
+    document.getElementById('detail-reg-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const team = document.getElementById('detail-team-name').value.trim();
+      const div = document.getElementById('detail-division').value;
+      const rating = Number(document.getElementById('detail-rating').value || 4.5).toFixed(2);
+      const utr = document.getElementById('det-utr').value.trim();
+      if (!team) return;
+
+      teamCount += 1;
+      currentEvent.filled = Math.min(currentEvent.capacity, currentEvent.filled + 1);
+      const tbody = document.getElementById('registered-teams-body');
+      const tr = document.createElement('tr');
+      tr.className = 'bg-light-secondary-container/30';
+      tr.innerHTML = `<td class="px-gutter-md py-gutter-sm font-mono text-mono-md tabular-nums">#${teamCount}</td><td class="px-gutter-md py-gutter-sm font-body text-body-md">${team}</td><td class="px-gutter-md py-gutter-sm font-body text-body-md">${div}</td><td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-light-primary tabular-nums text-right">${rating}</td>`;
+      tbody.appendChild(tr);
+
+      if (state) {
+        const matchEv = state.tournaments.find(t => t.id === currentEvent.id);
+        if (matchEv) matchEv.filled = currentEvent.filled;
+        state.registrations.unshift({ id: `reg-${Date.now()}`, tournamentId: currentEvent.id, tournamentTitle: currentEvent.title, division: div, partner: team, city: currentEvent.city, dates: currentEvent.dates, feeInr: currentEvent.feeInr, status: 'CONFIRMED', checkedIn: false, txnRef: utr });
+        state.payments.unshift({ id: `pay-${Date.now()}`, txnRef: utr, tournamentTitle: currentEvent.title, division: div, amountInr: currentEvent.feeInr, upiId: currentEvent.upiId || 'playnation@okaxis', paidAt: 'Today (IST)', status: 'CONFIRMED' });
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (err) {}
+        if (location.protocol.startsWith('http')) {
+          fetch('/api/v1/platform', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(state) }).catch(() => {});
+        }
+      }
+
+      document.getElementById('teams-tab-label').textContent = `Registered Teams (${teamCount})`;
+      document.getElementById('total-spots').textContent = `${currentEvent.filled} / ${currentEvent.capacity}`;
+      document.getElementById('detail-register-modal').close();
+      switchTab('teams');
+    });
+
+    const DEFAULT_PARTNERS = [
+      { id: 'pf-1', player: 'Rohan Nair', city: 'Bengaluru', division: "Men's Doubles 4.5", rating: '4.74', status: 'OPEN' },
+      { id: 'pf-2', player: 'Kavya Menon', city: 'Mumbai', division: 'Mixed Doubles 4.0', rating: '4.38', status: 'OPEN' }
+    ];
+    if (state && !Array.isArray(state.partnerRequests)) state.partnerRequests = DEFAULT_PARTNERS;
+    const partnerList = (state && state.partnerRequests) || DEFAULT_PARTNERS;
+
+    function renderPartners() {
+      document.getElementById('partner-board-list').innerHTML = partnerList.map(p => `
+        <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md flex items-center justify-between gap-gutter-md">
+          <div>
+            <p class="font-label text-label-sm text-light-primary">${p.division} · Rating ${p.rating}</p>
+            <p class="font-body text-body-md font-semibold text-light-on-surface">${p.player}</p>
+            <p class="font-body text-body-sm text-light-on-surface-variant">${p.city || currentEvent.city} · ${p.status === 'PAIRED' ? 'Paired ✓' : 'Looking for partner'}</p>
+          </div>
+          <button type="button" onclick="pairUp('${p.id}')" class="px-gutter-md py-gutter-xs rounded ${p.status === 'PAIRED' ? 'bg-light-secondary-container text-light-on-secondary-container' : 'bg-light-primary text-light-on-primary'} font-label text-label-md">${p.status === 'PAIRED' ? 'Paired ✓' : 'Pair Up'}</button>
+        </article>
+      `).join('');
+    }
+
+    function pairUp(pfId) {
+      const item = partnerList.find(x => x.id === pfId);
+      if (!item) return;
+      item.status = item.status === 'PAIRED' ? 'OPEN' : 'PAIRED';
+      if (state) {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        if (location.protocol.startsWith('http')) fetch('/api/v1/platform', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(state) }).catch(() => {});
+      }
+      renderPartners();
+    }
+
+    document.getElementById('partner-post-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const player = document.getElementById('pf-name').value.trim();
+      const division = document.getElementById('pf-division').value;
+      const rating = Number(document.getElementById('pf-rating').value || 4.5).toFixed(2);
+      if (!player) return;
+      partnerList.unshift({ id: `pf-${Date.now()}`, player, city: state?.profile?.city || currentEvent.city, division, rating, status: 'OPEN' });
+      if (state) {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (err) {}
+        if (location.protocol.startsWith('http')) fetch('/api/v1/platform', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(state) }).catch(() => {});
+      }
+      renderPartners();
+      e.target.reset();
+    });
+
+    function renderEventResults() {
+      const results = (state && Array.isArray(state.results) && state.results.length) ? state.results : [
+        { id: 'r-1', court: 'Court 4', division: "Men's Doubles 4.5 QF", winner: 'Sharma / Nair', loser: 'Joshi / Bhat', score: '11–6, 11–8', verifiedAt: 'Verified · IST' }
+      ];
+      document.getElementById('event-results-list').innerHTML = results.map(r => `
+        <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md flex items-center justify-between gap-gutter-md">
+          <div>
+            <p class="font-label text-label-sm text-light-primary">${r.division}</p>
+            <p class="font-body text-body-md font-semibold text-light-on-surface">${r.winner} def. ${r.loser}</p>
+            <p class="font-body text-body-sm text-light-on-surface-variant">${r.court} · ${r.verifiedAt}</p>
+          </div>
+          <span class="font-mono text-mono-md text-light-primary tabular-nums">${r.score}</span>
+        </article>
+      `).join('');
+    }
+
+    async function handleHeaderLogout() {
+      try { await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }); } catch {}
+      renderLoggedOutHeader();
+    }
+
+    function renderLoggedOutHeader() {
+      const slot = document.getElementById('nav-auth-slot');
+      if (!slot) return;
+      slot.innerHTML = `
+        <a href="/login" class="inline-flex items-center justify-center px-gutter-md py-gutter-sm min-h-[40px] rounded border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container text-light-on-surface font-label text-label-md transition-colors duration-state-change">Login</a>
+        <a href="/signup" class="inline-flex items-center justify-center px-gutter-md py-gutter-sm min-h-[40px] rounded bg-light-secondary-container text-light-primary hover:bg-light-primary hover:text-light-on-primary font-label text-label-md transition-colors duration-state-change">Sign Up</a>
+      `;
+    }
+
+    function renderLoggedInHeader(user) {
+      const slot = document.getElementById('nav-auth-slot');
+      if (!slot) return;
+      const safeName = String(user.fullName || user.email || 'Player').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      slot.innerHTML = `
+        <div class="relative">
+          <button type="button" onclick="document.getElementById('user-menu-dropdown').classList.toggle('hidden')" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm min-h-[40px] rounded border border-light-outline-variant bg-light-surface-container-low hover:bg-light-surface-container text-light-on-surface font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">account_circle</span>
+            <span>${safeName}</span>
+            <span class="material-symbols-outlined text-[16px] text-light-on-surface-variant" aria-hidden="true">expand_more</span>
+          </button>
+          <div id="user-menu-dropdown" class="hidden absolute right-0 mt-gutter-xs w-48 rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-lg py-gutter-xs z-40">
+            <a href="/dashboard#profile" class="block px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface hover:bg-light-surface-container">My Profile</a>
+            <a href="/dashboard" class="block px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface hover:bg-light-surface-container">My Dashboard</a>
+            <button type="button" onclick="handleHeaderLogout()" class="w-full text-left px-gutter-md py-gutter-sm font-body text-body-sm text-light-error hover:bg-light-surface-container border-t border-light-outline-variant">Logout</button>
+          </div>
+        </div>
+      `;
+    }
+
+    async function initHeaderAuth() {
+      if (!location.protocol.startsWith('http')) return;
+      try {
+        const res = await fetch('/api/auth/me', { credentials: 'same-origin' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && data.user) renderLoggedInHeader(data.user);
+        else renderLoggedOutHeader();
+      } catch {}
+    }
+
+    initHeaderAuth();
+    document.getElementById('pf-name').value = state?.profile?.name || '';
+    renderPartners();
+    renderEventResults();
+    if (window.location.hash === '#partners') switchTab('partners');
+  </script>
+
+
+</body></html>

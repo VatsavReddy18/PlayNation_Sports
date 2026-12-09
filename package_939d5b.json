@@ -1,0 +1,15 @@
+{
+  "name": "playnation",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.mjs",
+    "dev": "node --env-file-if-exists=.env --watch server.mjs",
+    "test": "node --test ./test/api.test.mjs ./test/migration-preservation.test.mjs ./test/fixtures.test.mjs ./test/scoring-engines.test.mjs ./test/payments.test.mjs",
+    "admin:promote": "node scripts/promote-admin.mjs"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3"
+  }
+}
