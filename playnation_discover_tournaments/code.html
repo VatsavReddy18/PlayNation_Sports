@@ -273,7 +273,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <!-- Empty State -->
       <div id="empty-state" class="hidden bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-section text-center flex flex-col items-center gap-gutter-md">
         <span class="material-symbols-outlined text-[40px] text-light-on-surface-variant" aria-hidden="true">event_busy</span>
-        <h3 class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">No upcoming India tournaments match those filters</h3>
+      <h3 class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">No upcoming pickleball tournaments match those filters</h3>
         <p class="font-body text-body-md text-light-on-surface-variant max-w-md" data-design-text-token="body-md">Try clearing your city or sport filter to view all upcoming events.</p>
         <button type="button" onclick="resetFilters()" class="px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg">
           <span data-design-text-token="label-lg">Reset Filters</span>
@@ -700,6 +700,38 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     initHeaderAuth();
     updateIstClock();
     renderTournaments();
+    window.playNationSetTournamentDemos = (items, country, formatMoney) => {
+      state.tournaments = items;
+      window.pnDemoCountry = country;
+      window.pnFormatMoney = formatMoney;
+      document.getElementById('city-select').setAttribute('aria-label', `Filter by ${country === 'IN' ? 'India' : 'United States'} city`);
+      document.getElementById('city-select').replaceChildren(new Option('All cities', 'all'), ...items.reduce((cities, item) => cities.includes(item.city) ? cities : [...cities, item.city], []).map(city => new Option(city, city)));
+      const requestedCity = new URLSearchParams(location.search).get('city');
+      activeCity = items.some(item => item.city === requestedCity) ? requestedCity : 'all';
+      document.getElementById('city-select').value = activeCity;
+      renderTournaments();
+      document.querySelectorAll('#tournaments-grid article').forEach((card, index) => {
+        const fee = card.querySelector('span.font-mono');
+        if (fee && items[index]) fee.textContent = formatMoney(items[index].entryFeeMinor, items[index].currency);
+      });
+    };
+  </script>
+  <script type="module">
+    import { demoTournaments } from '/playnation_all_in_one_app/components/demo-tournaments.js';
+    import { cityFor, detectCountry, formatMoney, formatTournamentDateTime } from '/playnation_all_in_one_app/components/region-config.js';
+    const getCountry = () => {
+      try { const saved = JSON.parse(localStorage.getItem('playnation-region') || '{}'); if (saved.country) return saved.country; } catch {}
+      return detectCountry({ locale: navigator.language, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone });
+    };
+    const showCountry = country => {
+      const items = demoTournaments.filter(item => item.country === country).map(item => ({
+        ...item, sport: 'Pickleball', sanction: 'PlayNation demo', feeInr: item.entryFeeMinor / 100, feeCurrency: item.currency,
+        dates: `${formatTournamentDateTime(item.dateStart, country, cityFor(country, item.city))} – ${formatTournamentDateTime(item.dateEnd, country, cityFor(country, item.city))}`
+      }));
+      window.playNationSetTournamentDemos?.(items, country, formatMoney);
+    };
+    showCountry(getCountry());
+    document.addEventListener('playnation:regionchange', event => showCountry(event.detail.country));
   </script>
 
 

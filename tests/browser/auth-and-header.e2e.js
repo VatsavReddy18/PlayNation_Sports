@@ -7,7 +7,7 @@ test.beforeEach(async ({ page }) => {
   const result = { consoleErrors: [], pageErrors: [], failedRequests: [], httpErrors: [] };
   diagnostics.set(page, result);
   page.on('console', message => { if (message.type() === 'error') result.consoleErrors.push(message.text()); });
-  page.on('pageerror', error => result.pageErrors.push(error.message));
+  page.on('pageerror', error => result.pageErrors.push(error.stack || error.message));
   page.on('requestfailed', request => result.failedRequests.push(`${request.url()} (${request.failure()?.errorText || 'request failed'})`));
   page.on('response', response => {
     if (!response.ok()) result.httpErrors.push(`${response.status()} ${response.url()}`);
@@ -39,7 +39,7 @@ test('player signup, profile save, logout, and login with next use the actual fo
   await expect(page.locator('#pn-footer-mount').getByRole('link', { name: 'Register as a Host' })).toHaveAttribute('href','/signup?role=host');
   await page.locator('#signup-name').fill('Browser Player');
   await page.locator('#signup-email').fill(email);
-  await page.locator('#signup-phone').fill('+1 555 010 2233');
+  await page.locator('#signup-phone').fill('+1 (212) 555-2233');
   await page.locator('#signup-password').fill('browser-test-password-8');
   await page.locator('#signup-confirm').fill('browser-test-password-8');
   await page.locator('#signup-terms').check();
@@ -72,12 +72,14 @@ test('host signup preselects Host, host upgrade and mode switching work', async 
   await expect(page.getByRole('button', { name: 'I\'m a Host or Organizer' })).toHaveAttribute('aria-pressed','true');
   await expect(page.locator('#host-signup-fields')).toBeVisible();
   await page.locator('#signup-name').fill('AlexandriaVeryLongOrganizerFirstName Host');
-  await page.locator('#signup-phone').fill('+1 555 010 4455');
+  await page.locator('#signup-phone').fill('+91 98765 43210');
   await page.locator('#signup-email').fill(email);
   await page.locator('#signup-password').fill('browser-test-password-8');
   await page.locator('#signup-confirm').fill('browser-test-password-8');
   await page.locator('#signup-organisation').fill('Browser Sports Group');
-  await page.locator('#signup-city').fill('Bengaluru');
+  await page.locator('#signup-country').selectOption('IN');
+  await page.locator('#signup-state').selectOption('KA');
+  await page.locator('#signup-city').selectOption('Bengaluru');
   await page.locator('input[name="host-sport"][value="Pickleball"]').check();
   await page.locator('#host-terms').check();
   await page.locator('#signup-submit').click();
@@ -158,9 +160,11 @@ test('player upgrades the same account through the host registration page', asyn
   await page.goto('/host/register');
   await expect(page.locator('#host-register-form')).toBeVisible();
   await page.locator('#host-organisation').fill('Upgrade Sports');
-  await page.locator('#host-city').fill('Pune');
+  await page.locator('#host-country').selectOption('IN');
+  await page.locator('#host-state').selectOption('MH');
+  await page.locator('#host-city').selectOption('Pune');
   await page.locator('input[name="host-sport"][value="Pickleball"]').check();
-  await page.locator('#host-phone').fill('+1 555 010 8899');
+  await page.locator('#host-phone').fill('+91 98765 43210');
   await page.locator('#host-terms').check();
   await page.locator('#host-register-form button[type="submit"]').click();
   await page.waitForURL('**/host');
@@ -189,4 +193,22 @@ test('admin login redirects by the returned role and signup never grants admin',
   await expect(page.locator('.pn-profile-toggle')).toBeVisible();
   await page.goto('/profile');
   await expect(page.locator('#profile-role')).toHaveText('Admin');
+});
+
+test('region switch updates discovery demos, city choices and fees', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/discover');
+  await page.locator('[data-pn-region]').first().selectOption('IN');
+  await expect(page.locator('#tournaments-grid article')).toHaveCount(3);
+  await expect(page.locator('#tournaments-grid')).toContainText('Bengaluru Open Pickleball Championship');
+  await page.locator('[data-pn-region]').first().selectOption('US');
+  await expect(page.locator('#tournaments-grid')).toContainText('New York Winter Pickleball Open');
+  await expect(page.locator('#tournaments-grid')).not.toContainText('Bengaluru Open');
+  await expect(page.locator('#city-select option')).toHaveCount(4);
+  await expect(page.locator('#city-select option').nth(1)).toHaveText('New York');
+  await expect(page.locator('#tournaments-grid article').first().locator('span.font-mono').first()).toContainText('$');
+  await expect(page.locator('[data-pn-region]').first()).toHaveValue('US');
+  await page.goto('/tournaments/nyc-winter-open');
+  await expect(page.locator('#det-title')).toHaveText('New York Winter Pickleball Open');
+  await expect(page.locator('#det-fee')).toContainText('$');
 });

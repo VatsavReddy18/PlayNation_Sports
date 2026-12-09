@@ -31,14 +31,14 @@
       <form id="host-register-form" class="pn-account-form" hidden>
         <label>Organizer type<select id="host-organisation-type"><option value="organisation">Organisation</option><option value="individual">Individual organizer</option></select></label>
         <label id="host-organisation-wrap">Organisation name<input id="host-organisation" autocomplete="organization" maxlength="120"></label>
-        <label>City<input id="host-city" autocomplete="address-level2" required></label>
+        <label>Country<select id="host-country" required></select></label>
+        <label>State / region<select id="host-state" required></select></label>
+        <label>City<select id="host-city" required></select></label>
         <fieldset class="pn-sport-options"><legend>Sports you run</legend>
           <label><input type="checkbox" name="host-sport" value="Pickleball"> Pickleball</label>
-          <label><input type="checkbox" name="host-sport" value="Tennis"> Tennis</label>
-          <label><input type="checkbox" name="host-sport" value="Padel"> Padel</label>
-          <label><input type="checkbox" name="host-sport" value="Badminton"> Badminton</label>
-          <label><input type="checkbox" name="host-sport" value="Table Tennis"> Table Tennis</label>
-          <label><input type="checkbox" name="host-sport" value="Other"> Other</label>
+          <label aria-disabled="true"><input type="checkbox" disabled> Tennis · Coming soon</label>
+          <label aria-disabled="true"><input type="checkbox" disabled> Badminton · Coming soon</label>
+          <label aria-disabled="true"><input type="checkbox" disabled> Table Tennis · Coming soon</label>
         </fieldset>
         <label>Phone number<input id="host-phone" type="tel" autocomplete="tel" required></label>
         <label class="pn-terms"><input id="host-terms" type="checkbox" required> I accept the PlayNation host terms.</label>
@@ -61,6 +61,7 @@
         if (data.user.role !== 'player') { document.getElementById('host-register-existing').hidden = false; return; }
         form.hidden = false;
         document.getElementById('host-phone').value = data.user.phone || '';
+        window.hostRegionFields?.setValue({ country: data.user.country, state: data.user.state, city: data.user.city });
       } catch (error) {
         hostStatus(error instanceof TypeError ? 'Server unreachable. Check your connection and try again.' : error.message, 'error');
       }
@@ -77,7 +78,7 @@
       const payload = {
         organisationType,
         organisationName: organisationType === 'individual' ? 'Individual organizer' : document.getElementById('host-organisation').value.trim(),
-        city: document.getElementById('host-city').value.trim(),
+        ...window.hostRegionFields?.getValue(),
         sports: [...document.querySelectorAll('input[name="host-sport"]:checked')].map(input => input.value),
         phone: document.getElementById('host-phone').value.trim(),
         hostTermsAccepted: document.getElementById('host-terms').checked
@@ -101,6 +102,10 @@
       }
     });
     checkHostRegistration();
+  </script>
+  <script type="module">
+    import { initRegionFields } from '/playnation_all_in_one_app/components/region-form.js';
+    window.hostRegionFields = initRegionFields('host');
   </script>
 </body>
 </html>

@@ -499,11 +499,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       status: 'OPEN',
       upiId: 'playnation.blr@okaxis'
     };
-
-    if (state && state.profile) {
-      const p = state.profile.name.split(' ');
-      document.getElementById('header-profile-name').textContent = `${p.length > 1 ? p[0] + ' ' + p[1][0] + '.' : p[0]} · UPI`;
-    }
+    window.playNationCurrentEvent = currentEvent;
 
     document.getElementById('det-status').textContent = currentEvent.status;
     document.getElementById('det-sanction').textContent = `${currentEvent.sport} · ${currentEvent.sanction}`;
@@ -689,4 +685,33 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </script>
 
 
+  <script type="module">
+    import { demoTournaments } from '/playnation_all_in_one_app/components/demo-tournaments.js';
+    import { cityFor, formatMoney, formatTournamentDateTime } from '/playnation_all_in_one_app/components/region-config.js';
+    const id = decodeURIComponent(location.pathname.match(/^\/tournaments\/([^/]+)\/?$/)?.[1] || new URLSearchParams(location.search).get('id') || 'blr-pickleball-open');
+    const demo = demoTournaments.find(item => item.id === id);
+    if (demo) {
+      const date = `${formatTournamentDateTime(demo.dateStart, demo.country, cityFor(demo.country, demo.city))} – ${formatTournamentDateTime(demo.dateEnd, demo.country, cityFor(demo.country, demo.city))}`;
+      if (window.playNationCurrentEvent) Object.assign(window.playNationCurrentEvent, demo, { dates: date, feeInr: demo.entryFeeMinor / 100 });
+      document.getElementById('det-title').textContent = demo.title;
+      document.getElementById('det-sanction').textContent = `Pickleball · PlayNation demo · ${demo.country}`;
+      document.getElementById('det-meta').textContent = `${demo.venue}, ${demo.city} · ${date}`;
+      document.getElementById('det-fee').textContent = formatMoney(demo.entryFeeMinor, demo.currency);
+      document.getElementById('total-spots').textContent = `${demo.filled} / ${demo.capacity}`;
+      if (demo.country === 'US') {
+        document.querySelectorAll('[onclick*="openDetailRegModal"],[onclick*="openDivisionReg"]').forEach(button => {
+          button.disabled = true;
+          button.removeAttribute('onclick');
+          button.textContent = 'Registration coming soon';
+          button.setAttribute('aria-label', 'Tournament registration coming soon');
+        });
+      }
+      document.addEventListener('click', event => {
+        if (event.target.closest('[onclick*="openDetailRegModal"],[onclick*="openDivisionReg"]')) {
+          const amount = document.getElementById('det-upi-amt');
+          if (amount) amount.textContent = formatMoney(demo.entryFeeMinor, demo.currency);
+        }
+      });
+    }
+  </script>
 </body></html>

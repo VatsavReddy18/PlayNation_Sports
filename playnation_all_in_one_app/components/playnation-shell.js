@@ -1,4 +1,5 @@
 import { siteContent } from './siteContent.js';
+import { cityFor, detectCountry, regionConfig } from './region-config.js';
 
 const routes = [
   { label: 'Discover', href: '/discover', key: 'discover' },
@@ -57,6 +58,19 @@ function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 }
 
+function currentCountry(user) {
+  try {
+    const saved = localStorage.getItem('playnation-region');
+    if (saved) return JSON.parse(saved).country || user?.country || detectCountry({ locale: navigator.language, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone });
+  } catch {}
+  return user?.country || detectCountry({ locale: navigator.language, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone });
+}
+
+function regionSwitcher(user, mobile = false) {
+  const country = currentCountry(user);
+  return `<label class="pn-region-switch${mobile ? ' pn-region-switch-mobile' : ''}"><span>${mobile ? 'Region / currency' : 'Region'}</span><select data-pn-region aria-label="Choose region and currency"><option value="IN"${country === 'IN' ? ' selected' : ''}>India · INR</option><option value="US"${country === 'US' ? ' selected' : ''}>USA · USD</option></select></label>`;
+}
+
 function profileInitials(user) {
   const parts = String(user.fullName || user.email || 'P').trim().split(/\s+/).filter(Boolean);
   return `${parts[0]?.[0] || 'P'}${parts.length > 1 ? parts.at(-1)[0] : ''}`.toUpperCase();
@@ -100,7 +114,7 @@ function renderMenu(key, user, mode) {
   return `<div class="pn-menu-layer" id="pn-menu-layer" hidden>
     <nav class="pn-menu-panel" id="pn-mobile-menu" aria-label="PlayNation menu" role="dialog" aria-modal="true" tabindex="-1">
       ${identity}<div class="pn-menu-group"><p>Explore PlayNation</p>${navLinks(key,user,mode)}</div>
-      <div class="pn-menu-group"><p>Your account</p>${authLinks}</div>
+      <div class="pn-menu-group"><p>Your account</p>${authLinks}${regionSwitcher(user, true)}</div>
       <a class="pn-menu-book" href="/#contact" data-pn-book>Book a Visit</a>
     </nav>
   </div>`;
@@ -114,7 +128,7 @@ function renderHeader(key, user) {
   return `<header class="pn-header" id="pn-header">
     <a class="pn-brand" href="/" aria-label="PlayNation home"><span class="pn-brand-mark" aria-hidden="true">P</span><span class="pn-brand-name">PlayNation</span></a>
     <nav class="pn-desktop-nav" aria-label="Main navigation">${navLinks(key,user,mode)}</nav>
-    <div class="pn-header-actions">${auth}<a class="pn-button pn-book" href="/#contact" data-pn-book>Book a Visit</a><button class="pn-menu-toggle" type="button" aria-expanded="false" aria-controls="pn-menu-layer" aria-label="Open menu"><span></span><span></span></button></div>
+    <div class="pn-header-actions">${auth}${regionSwitcher(user)}<a class="pn-button pn-book" href="/#contact" data-pn-book>Book a Visit</a><button class="pn-menu-toggle" type="button" aria-expanded="false" aria-controls="pn-menu-layer" aria-label="Open menu"><span></span><span></span></button></div>
     ${user ? '<span class="pn-profile-menu-placeholder" hidden></span>' : ''}
     ${renderMenu(key,user,mode)}
   </header>`;
@@ -185,6 +199,7 @@ function installBehavior() {
     const profileToggle = target.closest('.pn-profile-toggle');
     const logout = target.closest('[data-pn-logout]');
     const modeSwitch = target.closest('[data-pn-mode]');
+    const regionSwitch = target.closest('[data-pn-region]');
     const menuLayer = document.getElementById('pn-menu-layer');
     const menuPanel = document.getElementById('pn-mobile-menu');
     const profileMenuEl = document.getElementById('pn-profile-menu');
@@ -213,6 +228,7 @@ function installBehavior() {
       document.querySelector(`[data-pn-mode="${mode === 'host' ? 'player' : 'host'}"]`)?.focus();
       return;
     }
+    if (regionSwitch) return;
     if (logout) {
       logout.disabled = true;
       try { await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }); } catch {}
@@ -233,6 +249,27 @@ function installBehavior() {
         if (location.pathname === '/' && typeof window.playNationOpenContact === 'function') event.preventDefault();
       }
     });
+  });
+
+  document.addEventListener('change', async event => {
+    const select = event.target.closest('[data-pn-region]');
+    if (!select) return;
+    const country = select.value;
+    const config = regionConfig.countries[country];
+    const city = cityFor(country, config.defaultCity);
+    const value = { country, state: city?.state || '', city: city?.name || '' };
+    try { localStorage.setItem('playnation-region', JSON.stringify(value)); } catch {}
+    for (const control of document.querySelectorAll('[data-pn-region]')) control.value = country;
+    document.dispatchEvent(new CustomEvent('playnation:regionchange', { detail: value }));
+    const user = await currentUser();
+    if (user) {
+      const response = await fetch('/api/auth/profile', { method: 'PATCH', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(value) });
+      if (!response.ok) {
+        select.setCustomValidity('Could not save this region to your profile.');
+        select.reportValidity();
+        select.setCustomValidity('');
+      } else await refreshShell();
+    }
   });
 
   document.addEventListener('keydown', event => {

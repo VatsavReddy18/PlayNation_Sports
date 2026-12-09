@@ -177,6 +177,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </div>
           </div>
 
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+            <label class="flex flex-col gap-gutter-xs font-label text-label-md text-light-on-surface">Country<select id="signup-country" required class="rounded border-light-outline-variant bg-light-surface-container-lowest min-h-10 px-gutter-md"></select></label>
+            <label class="flex flex-col gap-gutter-xs font-label text-label-md text-light-on-surface">State / region<select id="signup-state" required class="rounded border-light-outline-variant bg-light-surface-container-lowest min-h-10 px-gutter-md"></select></label>
+            <label class="flex flex-col gap-gutter-xs font-label text-label-md text-light-on-surface">City<select id="signup-city" required class="rounded border-light-outline-variant bg-light-surface-container-lowest min-h-10 px-gutter-md"></select></label>
+          </div>
+
           <section id="host-signup-fields" class="hidden flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-low p-gutter-md" aria-label="Host details">
             <div class="flex flex-col gap-gutter-xs">
               <label for="signup-organisation-type" class="font-label text-label-md text-light-on-surface">Organizer type</label>
@@ -189,19 +195,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <label for="signup-organisation" class="font-label text-label-md text-light-on-surface">Organisation name</label>
               <input id="signup-organisation" type="text" autocomplete="organization" class="rounded border-light-outline-variant bg-light-surface-container-lowest min-h-10 px-gutter-md font-body text-body-md">
             </div>
-            <div class="flex flex-col gap-gutter-xs">
-              <label for="signup-city" class="font-label text-label-md text-light-on-surface">City</label>
-              <input id="signup-city" type="text" autocomplete="address-level2" class="rounded border-light-outline-variant bg-light-surface-container-lowest min-h-10 px-gutter-md font-body text-body-md">
-            </div>
             <fieldset class="flex flex-col gap-gutter-xs">
               <legend class="font-label text-label-md text-light-on-surface">Sports you run</legend>
               <div class="grid grid-cols-2 gap-gutter-xs text-body-sm">
                 <label><input type="checkbox" name="host-sport" value="Pickleball"> Pickleball</label>
-                <label><input type="checkbox" name="host-sport" value="Tennis"> Tennis</label>
-                <label><input type="checkbox" name="host-sport" value="Padel"> Padel</label>
-                <label><input type="checkbox" name="host-sport" value="Badminton"> Badminton</label>
-                <label><input type="checkbox" name="host-sport" value="Table Tennis"> Table Tennis</label>
-                <label><input type="checkbox" name="host-sport" value="Other"> Other</label>
+                <label aria-disabled="true"><input type="checkbox" disabled> Tennis · Coming soon</label>
+                <label aria-disabled="true"><input type="checkbox" disabled> Badminton · Coming soon</label>
+                <label aria-disabled="true"><input type="checkbox" disabled> Table Tennis · Coming soon</label>
               </div>
             </fieldset>
             <label class="inline-flex items-start gap-gutter-sm text-body-sm text-light-on-surface-variant">
@@ -361,7 +361,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       const termsAccepted = role === 'host' ? document.getElementById('host-terms').checked : document.getElementById('signup-terms').checked;
       const organisationType = document.getElementById('signup-organisation-type').value;
       const organisationName = organisationType === 'individual' ? 'Individual organizer' : document.getElementById('signup-organisation').value.trim();
-      const city = document.getElementById('signup-city').value.trim();
+      const { country, state, city } = window.signupRegionFields?.getValue() || {};
       const sports = [...document.querySelectorAll('input[name="host-sport"]:checked')].map(input => input.value);
 
       if (fullName.length < 2) {
@@ -396,7 +396,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       btn.disabled = true;
       btn.querySelector('span').textContent = role === 'host' ? 'Creating host account...' : 'Creating account...';
       try {
-        const payload = { fullName, phone: phone || null, email, password, confirmPassword, role, termsAccepted };
+        const payload = { fullName, phone: phone || null, email, password, confirmPassword, role, termsAccepted, country, state, city };
         if (role === 'host') Object.assign(payload, { organisationName, organisationType, city, sports, hostTermsAccepted: termsAccepted });
         const res = await fetch('/api/auth/signup', {
           method: 'POST',
@@ -430,6 +430,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     });
 
     checkExistingSession();
+  </script>
+  <script type="module">
+    import { initRegionFields } from '/playnation_all_in_one_app/components/region-form.js';
+    window.signupRegionFields = initRegionFields('signup');
   </script>
 
 

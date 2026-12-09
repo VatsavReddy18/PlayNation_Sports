@@ -7,8 +7,8 @@ import request from 'supertest';
 import { createApplication } from '../server.mjs';
 
 const hostInput = {
-  organisationName: 'Northside Sports', organisationType: 'organisation', city: 'Bengaluru',
-  sports: ['Pickleball', 'Padel'], phone: '+91 98765 43210', hostTermsAccepted: true
+  organisationName: 'Northside Sports', organisationType: 'organisation', country: 'IN', state: 'KA', city: 'Bengaluru',
+  sports: ['Pickleball'], phone: '+91 98765 43210', hostTermsAccepted: true
 };
 
 describe('versioned auth and host profile API', () => {
@@ -45,8 +45,8 @@ describe('versioned auth and host profile API', () => {
     });
     expect(response.status).toBe(201);
     expect(response.body.user).toMatchObject({ role: 'host', hostProfile: {
-      organisationName: 'Northside Sports', organisationType: 'organisation', city: 'Bengaluru',
-      sports: ['Pickleball', 'Padel'], kycStatus: 'not_started'
+      organisationName: 'Northside Sports', organisationType: 'organisation', country: 'IN', state: 'KA', city: 'Bengaluru',
+      sports: ['Pickleball'], kycStatus: 'not_started'
     } });
     expect(app.db.prepare('SELECT password_hash FROM users WHERE id = ?').get(response.body.user.id).password_hash).not.toBe('correct-horse-8');
     expect(app.db.prepare('SELECT COUNT(*) AS count FROM host_profiles WHERE user_id = ?').get(response.body.user.id).count).toBe(1);
@@ -84,7 +84,7 @@ describe('versioned auth and host profile API', () => {
     const upgrade = await client.post('/api/v1/hosts/upgrade').send(hostInput);
     expect(upgrade.status).toBe(201);
     expect(upgrade.body.user.role).toBe('host');
-    expect(upgrade.body.user.hostProfile.sports).toEqual(['Pickleball', 'Padel']);
+    expect(upgrade.body.user.hostProfile.sports).toEqual(['Pickleball']);
     const profile = await client.get('/api/auth/profile');
     expect(profile.status).toBe(200);
     expect(profile.body.user).toMatchObject({ id: signup.body.user.id, role: 'host', hostProfile: { city: 'Bengaluru' } });
@@ -107,7 +107,7 @@ describe('versioned auth and host profile API', () => {
       fullName: 'Morgan Host', email: 'morgan@example.com', password: 'correct-horse-8', role: 'host', ...hostInput
     });
     const updated = await hostClient.patch('/api/auth/profile').send({
-      fullName: 'Morgan Updated', city: 'Pune', sports: ['Pickleball'], organisationName: 'Northside Pune'
+      fullName: 'Morgan Updated', city: 'Pune', state: 'MH', sports: ['Pickleball'], organisationName: 'Northside Pune'
     });
     expect(updated.status).toBe(200);
     expect(updated.body.user).toMatchObject({ fullName: 'Morgan Updated', hostProfile: { city: 'Pune', organisationName: 'Northside Pune', sports: ['Pickleball'] } });
@@ -135,7 +135,7 @@ describe('versioned auth and host profile API', () => {
     expect(responses.at(-1).body.error.code).toBe('RATE_LIMITED');
   });
 
-  test('migration 001 preserves existing users and records one checksum entry', async () => {
+  test('migration 002 preserves existing users and adds only nullable region columns', async () => {
     app.close();
     const dbPath = join(directory, 'legacy.sqlite');
     const legacy = new DatabaseSync(dbPath);
@@ -149,10 +149,23 @@ describe('versioned auth and host profile API', () => {
 
     app = createApplication({ dbPath });
     expect(app.db.prepare('SELECT id, role FROM users WHERE id = ?').get('existing-id')).toEqual({ id: 'existing-id', role: 'player' });
-    expect(app.db.prepare('SELECT version, filename, length(checksum) AS checksumLength FROM migration_history').get()).toMatchObject({ version: 1, filename: '001_host_profiles.sql', checksumLength: 64 });
+    expect(app.db.prepare('SELECT version, filename, length(checksum) AS checksumLength FROM migration_history WHERE version = 1').get()).toMatchObject({ version: 1, filename: '001_host_profiles.sql', checksumLength: 64 });
+    expect(app.db.prepare('SELECT version, filename, length(checksum) AS checksumLength FROM migration_history WHERE version = 2').get()).toMatchObject({ version: 2, filename: '002_country_regions.sql', checksumLength: 64 });
+    const newColumns = [
+      ...app.db.prepare('PRAGMA table_info(users)').all().filter(item => ['country', 'city'].includes(item.name)),
+      ...app.db.prepare('PRAGMA table_info(host_profiles)').all().filter(item => ['country', 'state'].includes(item.name))
+    ];
+    expect(newColumns).toHaveLength(4);
+    for (const column of newColumns) expect(column.notnull).toBe(0);
+    expect((await request(app.server).post('/api/auth/login').send({ email: 'existing@example.com', password: 'correct-horse-8' })).status).toBe(200);
+    const legacyProfile = await request.agent(app.server).post('/api/auth/login').send({ email: 'existing@example.com', password: 'correct-horse-8' });
+    const cookie = legacyProfile.headers['set-cookie'][0].split(';')[0];
+    const loaded = await request(app.server).get('/api/auth/profile').set('Cookie', cookie);
+    expect(loaded.status).toBe(200);
+    expect(loaded.body.user).toMatchObject({ id: 'existing-id', fullName: 'Existing Player', country: null, city: null });
     app.close();
     app = createApplication({ dbPath });
-    expect(app.db.prepare('SELECT COUNT(*) AS count FROM migration_history').get().count).toBe(1);
+    expect(app.db.prepare('SELECT COUNT(*) AS count FROM migration_history').get().count).toBe(2);
     expect(app.db.prepare('SELECT full_name FROM users WHERE id = ?').get('existing-id').full_name).toBe('Existing Player');
   });
 });

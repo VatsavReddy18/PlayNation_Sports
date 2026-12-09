@@ -10,6 +10,7 @@ import { initializeContactModel } from './src/models/contactModel.js';
 import { handleContactRoute } from './src/routes/contactRoutes.js';
 import { createContactRateLimiter } from './src/middlewares/rateLimit.js';
 import { sendApiError } from './src/middlewares/errorHandler.js';
+import { cityFor, countryFor, formatPhoneNumber, publicRegionConfig, regionConfig, stateFor, validatePhone } from './playnation_all_in_one_app/components/region-config.js';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const defaults = {
@@ -56,19 +57,23 @@ export function createApplication(options = {}) {
     checksum TEXT NOT NULL,
     applied_at TEXT NOT NULL DEFAULT (datetime('now'))
   )`);
-  const migrationName = '001_host_profiles.sql';
-  const migrationSql = readFileSync(join(root, 'migrations', migrationName), 'utf8');
-  const migrationChecksum = createHash('sha256').update(migrationSql).digest('hex');
-  const appliedMigration = db.prepare('SELECT filename, checksum FROM migration_history WHERE version = ?').get(1);
-  if (appliedMigration) {
-    if (appliedMigration.filename !== migrationName || appliedMigration.checksum !== migrationChecksum) {
-      throw new Error(`Migration 001 checksum mismatch for ${migrationName}.`);
+  for (const migration of [
+    { version: 1, filename: '001_host_profiles.sql' },
+    { version: 2, filename: '002_country_regions.sql' }
+  ]) {
+    const migrationSql = readFileSync(join(root, 'migrations', migration.filename), 'utf8');
+    const migrationChecksum = createHash('sha256').update(migrationSql).digest('hex');
+    const appliedMigration = db.prepare('SELECT filename, checksum FROM migration_history WHERE version = ?').get(migration.version);
+    if (appliedMigration) {
+      if (appliedMigration.filename !== migration.filename || appliedMigration.checksum !== migrationChecksum) {
+        throw new Error(`Migration ${String(migration.version).padStart(3, '0')} checksum mismatch for ${migration.filename}.`);
+      }
+      continue;
     }
-  } else {
     db.exec('BEGIN IMMEDIATE');
     try {
       db.exec(migrationSql);
-      db.prepare('INSERT INTO migration_history (version, filename, checksum) VALUES (?, ?, ?)').run(1, migrationName, migrationChecksum);
+      db.prepare('INSERT INTO migration_history (version, filename, checksum) VALUES (?, ?, ?)').run(migration.version, migration.filename, migrationChecksum);
       db.exec('COMMIT');
     } catch (error) {
       db.exec('ROLLBACK');
@@ -78,23 +83,23 @@ export function createApplication(options = {}) {
   initializeContactModel(db);
 
   const statements = {
-    userByEmail: db.prepare('SELECT id, full_name AS fullName, email, phone, role FROM users WHERE email = ?'),
-    userById: db.prepare('SELECT id, full_name AS fullName, email, phone, role FROM users WHERE id = ?'),
-    createUser: db.prepare('INSERT INTO users (id, full_name, email, phone, password_hash, role) VALUES (?, ?, ?, ?, ?, ?)'),
+    userByEmail: db.prepare('SELECT id, full_name AS fullName, email, phone, role, country, city FROM users WHERE email = ?'),
+    userById: db.prepare('SELECT id, full_name AS fullName, email, phone, role, country, city FROM users WHERE id = ?'),
+    createUser: db.prepare('INSERT INTO users (id, full_name, email, phone, password_hash, role, country, city) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'),
     passwordByEmail: db.prepare('SELECT id, password_hash FROM users WHERE email = ?'),
     createSession: db.prepare('INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)'),
-    sessionUser: db.prepare(`SELECT u.id, u.full_name AS fullName, u.email, u.phone, u.role, s.expires_at
+    sessionUser: db.prepare(`SELECT u.id, u.full_name AS fullName, u.email, u.phone, u.role, u.country, u.city, s.expires_at
       FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ?`),
     deleteSession: db.prepare('DELETE FROM sessions WHERE token_hash = ?'),
-    updateProfile: db.prepare('UPDATE users SET full_name = ?, phone = ? WHERE id = ?'),
+    updateProfile: db.prepare('UPDATE users SET full_name = ?, phone = ?, country = ?, city = ? WHERE id = ?'),
     hostProfileByUser: db.prepare(`SELECT organisation_name AS organisationName, organisation_type AS organisationType,
-      city, sports, phone, terms_accepted_at AS termsAcceptedAt, kyc_status AS kycStatus, created_at AS createdAt
+      city, country, state, sports, phone, terms_accepted_at AS termsAcceptedAt, kyc_status AS kycStatus, created_at AS createdAt
       FROM host_profiles WHERE user_id = ?`),
     createHostProfile: db.prepare(`INSERT INTO host_profiles
-      (user_id, organisation_name, organisation_type, city, sports, phone, terms_accepted_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?)`),
-    updateHostProfile: db.prepare(`UPDATE host_profiles SET organisation_name = ?, organisation_type = ?, city = ?, sports = ?, phone = ? WHERE user_id = ?`),
-    promoteToHost: db.prepare("UPDATE users SET role = 'host' WHERE id = ? AND role = 'player'")
+      (user_id, organisation_name, organisation_type, city, country, state, sports, phone, terms_accepted_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`),
+    updateHostProfile: db.prepare(`UPDATE host_profiles SET organisation_name = ?, organisation_type = ?, city = ?, country = ?, state = ?, sports = ?, phone = ? WHERE user_id = ?`),
+    promoteToHost: db.prepare("UPDATE users SET role = 'host', country = ?, city = ? WHERE id = ? AND role = 'player'")
   };
   const cookieName = 'playnation_session';
   const digest = value => createHash('sha256').update(value).digest('hex');
@@ -171,7 +176,7 @@ export function createApplication(options = {}) {
       return null;
     }
     req.user = { id: session.id, role: session.role };
-    return { id: session.id, role: session.role, fullName: session.fullName, email: session.email, phone: session.phone };
+    return { id: session.id, role: session.role, fullName: session.fullName, email: session.email, phone: session.phone, country: session.country, city: session.city };
   }
   function createSession(userId, remember) {
     const token = randomBytes(32).toString('base64url');
@@ -199,25 +204,45 @@ export function createApplication(options = {}) {
       try { hostProfile = { ...row, sports: JSON.parse(row.sports) }; }
       catch { hostProfile = { ...row, sports: [] }; }
     }
-    return { ...user, hostProfile };
+    const city = cityFor(user.country, user.city);
+    return { ...user, state: hostProfile?.state || city?.state || null, hostProfile };
   }
   function validEmail(email) {
     return typeof email === 'string' && email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   }
-  const supportedHostSports = new Set(['Pickleball', 'Tennis', 'Padel', 'Badminton', 'Table Tennis', 'Other']);
-  function validateHostProfile(body) {
+  const supportedHostSports = new Set(regionConfig.sports.filter(sport => sport.enabled).map(sport => sport.name));
+  function validateRegion(body, { required = false, fallback = {} } = {}) {
+    const country = body.country === undefined ? (fallback.country || null) : body.country;
+    const city = body.city === undefined ? (fallback.city || null) : body.city;
+    const state = body.state === undefined ? (fallback.state || null) : body.state;
+    if (country === null && !required && !city && !state) return { value: { country: null, state: null, city: null } };
+    if (!countryFor(country)) return { error: 'Choose India or United States.' };
+    if (state && !stateFor(country, state)) return { error: `Choose a valid state or union territory for ${countryFor(country).name}.` };
+    const cityRecord = city ? cityFor(country, city) : null;
+    if (city && !cityRecord) return { error: `Choose a city listed for ${countryFor(country).name}.` };
+    if (cityRecord && state && cityRecord.state !== state) return { error: `${cityRecord.name} does not belong to the selected state.` };
+    if (required && (!cityRecord || !cityRecord.state)) return { error: 'Choose a country, state, and city.' };
+    return { value: { country, state: cityRecord?.state || state || null, city: cityRecord?.name || null } };
+  }
+  function validateHostProfile(body, { requireRegion = true } = {}) {
     const organisationType = body.organisationType === 'individual' ? 'individual' : body.organisationType === 'organisation' ? 'organisation' : '';
     const organisationName = typeof body.organisationName === 'string' ? body.organisationName.trim() : '';
-    const city = typeof body.city === 'string' ? body.city.trim() : '';
+    const region = body.country || body.state || requireRegion
+      ? validateRegion(body, { required: requireRegion })
+      : { value: { country: null, state: null, city: typeof body.city === 'string' ? body.city.trim() : null } };
+    if (region.error) return region;
+    const city = region.value.city;
     const phone = typeof body.phone === 'string' ? body.phone.trim() : '';
     const sports = Array.isArray(body.sports) ? [...new Set(body.sports)] : [];
     if (!organisationType) return { error: 'Choose an organizer type.' };
     if (organisationType === 'organisation' && (organisationName.length < 2 || organisationName.length > 120)) return { error: 'Enter your organisation name.' };
-    if (city.length < 2 || city.length > 100) return { error: 'Enter your city.' };
-    if (sports.length < 1 || sports.length > supportedHostSports.size || sports.some(sport => !supportedHostSports.has(sport))) return { error: 'Choose at least one supported sport.' };
-    if (phone.replace(/\D/g, '').length < 7 || phone.length > 40) return { error: 'Enter a valid phone number.' };
+    if (!city || city.length < 2 || city.length > 100) return { error: 'Choose your city.' };
+    if (sports.length !== 1 || sports.some(sport => !supportedHostSports.has(sport))) return { error: 'Pickleball is the only available sport right now.' };
+    if (phone.length > 40 || (region.value.country ? !validatePhone(phone, region.value.country) : phone.replace(/\D/g, '').length < 7)) {
+      return { error: region.value.country ? `Enter a valid ${countryFor(region.value.country).name} phone number.` : 'Enter a valid phone number.' };
+    }
     if (!(body.hostTermsAccepted === true || body.termsAccepted === true)) return { error: 'Accept the host terms to continue.' };
-    return { value: { organisationName: organisationName || 'Individual organizer', organisationType, city, sports, phone } };
+    return { value: { ...region.value, organisationName: organisationName || 'Individual organizer', organisationType, sports, phone: region.value.country ? formatPhoneNumber(phone, region.value.country) : phone } };
   }
   const authRateLimits = settings.authRateLimits || {
     signup: createContactRateLimiter({ limit: 5 }),
@@ -229,7 +254,7 @@ export function createApplication(options = {}) {
   }
   function createHostProfile(userId, profile) {
     statements.createHostProfile.run(userId, profile.organisationName, profile.organisationType, profile.city,
-      JSON.stringify(profile.sports), profile.phone, new Date().toISOString());
+      profile.country, profile.state, JSON.stringify(profile.sports), profile.phone, new Date().toISOString());
   }
   async function hostRoute(req, res, pathname) {
     if (req.method !== 'POST' || pathname !== '/api/v1/hosts/upgrade') return false;
@@ -242,7 +267,8 @@ export function createApplication(options = {}) {
     try {
       withTransaction(() => {
         createHostProfile(user.id, parsed.value);
-        const result = statements.promoteToHost.run(user.id);
+        statements.updateProfile.run(user.fullName, parsed.value.phone, parsed.value.country, parsed.value.city, user.id);
+        const result = statements.promoteToHost.run(parsed.value.country, parsed.value.city, user.id);
         if (result.changes !== 1) throw Object.assign(new Error('Only player accounts can register as a host.'), { status: 403 });
       });
     } catch (error) {
@@ -256,6 +282,10 @@ export function createApplication(options = {}) {
     if (req.method === 'GET' && pathname === '/api/auth/me') {
       const user = await requireUser(req, res);
       if (user) json(res, 200, { user });
+      return true;
+    }
+    if (req.method === 'GET' && pathname === '/api/v1/regions') {
+      json(res, 200, publicRegionConfig());
       return true;
     }
     if (req.method === 'POST' && pathname === '/api/auth/signup') {
@@ -272,18 +302,22 @@ export function createApplication(options = {}) {
       if (password.length < 8 || Buffer.byteLength(password, 'utf8') > 72) return json(res, 400, { error: 'Password must be at least 8 characters and no more than 72 bytes.' }), true;
       if (confirmPassword !== password) return json(res, 400, { error: 'Passwords do not match.' }), true;
       const termsAccepted = body.termsAccepted === true || body.acceptedTerms === true;
+      const region = validateRegion(body, { required: role === 'host' });
+      if (region.error) return json(res, 400, { error: region.error }), true;
       let hostProfile = null;
       if (role === 'host') {
-        const parsed = validateHostProfile(body);
+        const parsed = validateHostProfile({ ...body, ...region.value });
         if (parsed.error) return json(res, 400, { error: parsed.error }), true;
         hostProfile = parsed.value;
       } else if (!termsAccepted) return json(res, 400, { error: 'Accept the terms to create an account.' }), true;
+      const phone = hostProfile?.phone || (typeof body.phone === 'string' ? body.phone.trim().slice(0, 40) || null : null);
+      if (phone && region.value.country && !validatePhone(phone, region.value.country)) return json(res, 400, { error: `Enter a valid ${countryFor(region.value.country).name} phone number.` }), true;
       if (statements.userByEmail.get(email)) return json(res, 409, { error: 'An account with this email already exists.' }), true;
       const userId = randomBytes(16).toString('hex');
       const passwordHash = await bcrypt.hash(password, 12);
       try {
         withTransaction(() => {
-          statements.createUser.run(userId, fullName, email, hostProfile?.phone || (typeof body.phone === 'string' ? body.phone.trim().slice(0, 40) || null : null), passwordHash, role);
+          statements.createUser.run(userId, fullName, email, phone ? formatPhoneNumber(phone, region.value.country) : null, passwordHash, role, region.value.country, region.value.city);
           if (hostProfile) createHostProfile(userId, hostProfile);
         });
       }
@@ -323,25 +357,41 @@ export function createApplication(options = {}) {
       const fullName = body.fullName === undefined ? user.fullName : typeof body.fullName === 'string' ? body.fullName.trim() : '';
       if (fullName.length < 2 || fullName.length > 100) return json(res, 400, { error: 'Enter your name (2 to 100 characters).' }), true;
       const phone = body.phone === undefined ? user.phone : typeof body.phone === 'string' ? body.phone.trim().slice(0, 40) || null : null;
+      const hasRegionInput = ['country', 'state', 'city'].some(field => Object.hasOwn(body, field));
+      const hostProfileExisting = user.role === 'host' ? statements.hostProfileByUser.get(user.id) : null;
+      const location = hasRegionInput
+        ? validateRegion({
+          country: body.country === undefined ? user.country : body.country,
+          city: body.city === undefined ? user.city : body.city,
+          state: body.state === undefined ? hostProfileExisting?.state : body.state
+        })
+        : { value: { country: user.country || null, city: user.city || null, state: hostProfileExisting?.state || cityFor(user.country, user.city)?.state || null } };
+      if (location.error) return json(res, 400, { error: location.error }), true;
+      if (Object.hasOwn(body, 'phone') && phone && location.value.country && !validatePhone(phone, location.value.country)) {
+        return json(res, 400, { error: `Enter a valid ${countryFor(location.value.country).name} phone number.` }), true;
+      }
       let profile = null;
-      if (['organisationName', 'organisationType', 'city', 'sports'].some(field => Object.hasOwn(body, field))) {
+      const hostDetailsChanged = ['organisationName', 'organisationType', 'sports'].some(field => Object.hasOwn(body, field));
+      if (hostDetailsChanged || (hasRegionInput && user.role === 'host')) {
         if (user.role !== 'host') return json(res, 403, { error: 'Register as a host before editing host details.' }), true;
-        const existing = statements.hostProfileByUser.get(user.id);
+        const existing = hostProfileExisting;
         if (!existing) return json(res, 409, { error: 'Host profile is unavailable.' }), true;
         const parsed = validateHostProfile({
           organisationName: body.organisationName === undefined ? existing.organisationName : body.organisationName,
           organisationType: body.organisationType === undefined ? existing.organisationType : body.organisationType,
-          city: body.city === undefined ? existing.city : body.city,
+          city: location.value.city === null ? existing.city : location.value.city,
+          country: location.value.country,
+          state: location.value.state,
           sports: body.sports === undefined ? JSON.parse(existing.sports) : body.sports,
           phone: body.phone === undefined ? existing.phone : body.phone,
           hostTermsAccepted: true
-        });
+        }, { requireRegion: Boolean(location.value.country) });
         if (parsed.error) return json(res, 400, { error: parsed.error }), true;
         profile = parsed.value;
       }
       withTransaction(() => {
-        statements.updateProfile.run(fullName, phone, user.id);
-        if (profile) statements.updateHostProfile.run(profile.organisationName, profile.organisationType, profile.city, JSON.stringify(profile.sports), profile.phone, user.id);
+        statements.updateProfile.run(fullName, phone ? (location.value.country ? formatPhoneNumber(phone, location.value.country) : phone) : null, location.value.country, location.value.city, user.id);
+        if (profile) statements.updateHostProfile.run(profile.organisationName, profile.organisationType, profile.city, profile.country, profile.state, JSON.stringify(profile.sports), profile.phone, user.id);
       });
       return json(res, 200, { message: 'Profile updated.', user: publicUser(user.id) }), true;
     }
