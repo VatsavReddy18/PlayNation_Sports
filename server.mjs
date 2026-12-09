@@ -7,7 +7,9 @@ import { DatabaseSync } from 'node:sqlite';
 import bcrypt from 'bcryptjs';
 import helmet from 'helmet';
 import { initializeContactModel } from './src/models/contactModel.js';
+import { initializeTournamentSearch } from './src/models/tournamentModel.js';
 import { handleContactRoute } from './src/routes/contactRoutes.js';
+import { handleTournamentRoute } from './src/routes/tournamentRoutes.js';
 import { createContactRateLimiter } from './src/middlewares/rateLimit.js';
 import { sendApiError } from './src/middlewares/errorHandler.js';
 import { cityFor, countryFor, formatPhoneNumber, publicRegionConfig, regionConfig, stateFor, validatePhone } from './playnation_all_in_one_app/components/region-config.js';
@@ -59,7 +61,8 @@ export function createApplication(options = {}) {
   )`);
   for (const migration of [
     { version: 1, filename: '001_host_profiles.sql' },
-    { version: 2, filename: '002_country_regions.sql' }
+    { version: 2, filename: '002_country_regions.sql' },
+    { version: 3, filename: '003_tournaments.sql' }
   ]) {
     const migrationSql = readFileSync(join(root, 'migrations', migration.filename), 'utf8');
     const migrationChecksum = createHash('sha256').update(migrationSql).digest('hex');
@@ -81,6 +84,7 @@ export function createApplication(options = {}) {
     }
   }
   initializeContactModel(db);
+  initializeTournamentSearch(db);
 
   const statements = {
     userByEmail: db.prepare('SELECT id, full_name AS fullName, email, phone, role, country, city FROM users WHERE email = ?'),
@@ -137,7 +141,7 @@ export function createApplication(options = {}) {
     res.setHeader('Access-Control-Allow-Origin', origin);
     res.setHeader('Access-Control-Allow-Credentials', 'true');
     res.setHeader('Vary', 'Origin');
-    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, OPTIONS');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, PUT, DELETE, OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Accept');
     return true;
   }
@@ -173,6 +177,17 @@ export function createApplication(options = {}) {
       statements.deleteSession.run(digest(token));
       res.setHeader('Set-Cookie', sessionCookie('', 0));
       json(res, 401, { error: 'Your session has expired. Please sign in again.' });
+      return null;
+    }
+    req.user = { id: session.id, role: session.role };
+    return { id: session.id, role: session.role, fullName: session.fullName, email: session.email, phone: session.phone, country: session.country, city: session.city };
+  }
+  async function getOptionalUser(req) {
+    const token = cookies(req)[cookieName];
+    if (!token) return null;
+    const session = statements.sessionUser.get(digest(token));
+    if (!session || session.expires_at <= Date.now()) {
+      statements.deleteSession.run(digest(token));
       return null;
     }
     req.user = { id: session.id, role: session.role };
@@ -400,6 +415,7 @@ export function createApplication(options = {}) {
 
   const securityHeaders = helmet({ contentSecurityPolicy: false, crossOriginEmbedderPolicy: false, strictTransportSecurity: process.env.NODE_ENV === 'production' ? undefined : false });
   const rateLimit = settings.rateLimit || createContactRateLimiter();
+  const tournamentRateLimit = settings.tournamentRateLimit || createContactRateLimiter({ limit: 60 });
   const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.ico': 'image/x-icon' };
   const pageSafetyScript = `<style>
     #pn-page-script-error[hidden]{display:none!important}#pn-page-script-error{position:fixed;z-index:2147483647;inset:0;display:grid;place-items:center;padding:1.25rem;background:rgba(8,25,54,.78);color:#0f2f63;font:16px/1.5 system-ui,sans-serif}#pn-page-script-error>div{width:min(100%,32rem);padding:2rem;border-radius:1.25rem;background:#fff;box-shadow:0 1rem 4rem rgba(0,0,0,.24)}#pn-page-script-error h1{margin:0 0 .75rem;font-size:1.5rem}#pn-page-script-error p{margin:0 0 1.25rem}#pn-page-script-error nav{display:flex;flex-wrap:wrap;gap:.75rem}#pn-page-script-error a,#pn-page-script-error button{display:inline-flex;align-items:center;justify-content:center;min-height:2.75rem;padding:.65rem 1rem;border:0;border-radius:999px;background:#c2e029;color:#0f2f63;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
@@ -441,6 +457,8 @@ export function createApplication(options = {}) {
         if (hostHandled) return;
         const contactHandled = await handleContactRoute(req, res, { db, pathname: url.pathname, searchParams: url.searchParams, readBody, getUser: requireUser, rateLimit, json });
         if (contactHandled) return;
+        const tournamentHandled = await handleTournamentRoute(req, res, { db, pathname: url.pathname, searchParams: url.searchParams, readBody, getUser: requireUser, getOptionalUser, rateLimit: tournamentRateLimit, json });
+        if (tournamentHandled) return;
         const handled = await authRoute(req, res, url.pathname);
         if (!handled) return json(res, 404, { error: 'API route not found.' });
         return;

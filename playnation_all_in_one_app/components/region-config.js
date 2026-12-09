@@ -4,12 +4,14 @@ export const regionConfig = {
       code: 'IN', name: 'India', currency: 'INR', locale: 'en-IN', phoneCode: '+91',
       phonePattern: '^(?:\\+91[\\s-]?)?[6-9]\\d{9}$', postalCodeLabel: 'PIN code',
       postalPattern: '^\\d{6}$', distanceUnit: 'km', dateStyle: 'd MMM yyyy', defaultTimezone: 'Asia/Kolkata',
+      maxEntryFeeMinor: 5_000_000,
       defaultCity: 'Bengaluru'
     },
     US: {
       code: 'US', name: 'United States', currency: 'USD', locale: 'en-US', phoneCode: '+1',
       phonePattern: '^(?:\\+1[\\s.-]?)?(?:\\([2-9]\\d{2}\\)|[2-9]\\d{2})[\\s.-]?[2-9]\\d{2}[\\s.-]?\\d{4}$',
       postalCodeLabel: 'ZIP code', postalPattern: '^\\d{5}(?:-\\d{4})?$', distanceUnit: 'miles',
+      maxEntryFeeMinor: 100_000,
       dateStyle: 'MMM d, yyyy', defaultTimezone: 'America/New_York', defaultCity: 'New York'
     }
   },
@@ -95,6 +97,26 @@ export function validatePhone(phone, country) {
 export function validatePostalCode(postalCode, country) {
   const config = countryFor(country);
   return Boolean(config && new RegExp(config.postalPattern).test(String(postalCode || '').trim()));
+}
+
+export function maxEntryFeeMinor(country, env = (typeof process === 'undefined' ? {} : process.env)) {
+  const config = countryFor(country);
+  if (!config) return null;
+  const key = config.code === 'IN' ? 'TOURNAMENT_MAX_FEE_INR_MINOR' : 'TOURNAMENT_MAX_FEE_USD_MINOR';
+  const override = env?.[key];
+  if (override === undefined || override === '') return config.maxEntryFeeMinor;
+  if (!/^(0|[1-9]\d*)$/.test(String(override))) return config.maxEntryFeeMinor;
+  const value = Number(override);
+  return Number.isSafeInteger(value) ? value : config.maxEntryFeeMinor;
+}
+
+export function timezoneFor(country, value) {
+  const config = countryFor(country);
+  if (!config) return null;
+  const allowed = new Set([config.defaultTimezone, ...(regionConfig.cities[config.code] || []).map(city => city.timezone)]);
+  if (!allowed.has(value)) return null;
+  try { new Intl.DateTimeFormat('en-US', { timeZone: value }).format(0); return value; }
+  catch { return null; }
 }
 
 export function formatPhoneNumber(phone, country) {

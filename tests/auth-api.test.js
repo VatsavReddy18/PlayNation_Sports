@@ -1,6 +1,7 @@
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
 import bcrypt from 'bcryptjs';
 import request from 'supertest';
@@ -135,7 +136,7 @@ describe('versioned auth and host profile API', () => {
     expect(responses.at(-1).body.error.code).toBe('RATE_LIMITED');
   });
 
-  test('migration 002 preserves existing users and adds only nullable region columns', async () => {
+  test('applies pending migrations once and preserves existing users', async () => {
     app.close();
     const dbPath = join(directory, 'legacy.sqlite');
     const legacy = new DatabaseSync(dbPath);
@@ -151,6 +152,7 @@ describe('versioned auth and host profile API', () => {
     expect(app.db.prepare('SELECT id, role FROM users WHERE id = ?').get('existing-id')).toEqual({ id: 'existing-id', role: 'player' });
     expect(app.db.prepare('SELECT version, filename, length(checksum) AS checksumLength FROM migration_history WHERE version = 1').get()).toMatchObject({ version: 1, filename: '001_host_profiles.sql', checksumLength: 64 });
     expect(app.db.prepare('SELECT version, filename, length(checksum) AS checksumLength FROM migration_history WHERE version = 2').get()).toMatchObject({ version: 2, filename: '002_country_regions.sql', checksumLength: 64 });
+    expect(app.db.prepare('SELECT version, filename, length(checksum) AS checksumLength FROM migration_history WHERE version = 3').get()).toMatchObject({ version: 3, filename: '003_tournaments.sql', checksumLength: 64 });
     const newColumns = [
       ...app.db.prepare('PRAGMA table_info(users)').all().filter(item => ['country', 'city'].includes(item.name)),
       ...app.db.prepare('PRAGMA table_info(host_profiles)').all().filter(item => ['country', 'state'].includes(item.name))
@@ -163,9 +165,14 @@ describe('versioned auth and host profile API', () => {
     const loaded = await request(app.server).get('/api/auth/profile').set('Cookie', cookie);
     expect(loaded.status).toBe(200);
     expect(loaded.body.user).toMatchObject({ id: 'existing-id', fullName: 'Existing Player', country: null, city: null });
+    const migrationsDirectory = join(dirname(fileURLToPath(import.meta.url)), '..', 'migrations');
+    const migrationFiles = (await readdir(migrationsDirectory)).filter(filename => /^\d+_.+\.sql$/.test(filename));
+    const firstStartupRows = app.db.prepare('SELECT version, filename, checksum FROM migration_history ORDER BY version').all();
+    expect(firstStartupRows).toHaveLength(migrationFiles.length);
     app.close();
     app = createApplication({ dbPath });
-    expect(app.db.prepare('SELECT COUNT(*) AS count FROM migration_history').get().count).toBe(2);
+    const restartRows = app.db.prepare('SELECT version, filename, checksum FROM migration_history ORDER BY version').all();
+    expect(restartRows).toEqual(firstStartupRows);
     expect(app.db.prepare('SELECT full_name FROM users WHERE id = ?').get('existing-id').full_name).toBe('Existing Player');
   });
 });

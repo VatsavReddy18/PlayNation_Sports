@@ -28,6 +28,16 @@ PlayNation is a pickleball-first sports platform demo with tournament discovery,
 
 The shared archive does not include `storage/`, so the SQLite database starts empty. Create your own test account through Sign Up.
 
+## Demo tournament data
+
+To create a local demo host and six published pickleball tournaments across India and the United States, run:
+
+```powershell
+npm run seed:demo
+```
+
+The script refuses to run with `NODE_ENV=production` and is safe to run again. On its first run it prints a generated password for `demo.host@playnation.local`; save that password if you want to sign in as the demo host.
+
 ## Tests
 
 Run API and unit tests:
