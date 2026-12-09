@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>My Profile | PlayNation</title>
+  <meta name="description" content="Manage your PlayNation profile and organizer details.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/playnation_all_in_one_app/components/baseline.css">
+  <script type="module" src="/playnation_all_in_one_app/components/playnation-shell.js"></script>
+</head>
+<body class="pn-account-page">
+  <main class="pn-account-main">
+    <section class="pn-account-card" aria-labelledby="profile-title">
+      <p class="pn-account-eyebrow">YOUR PLAYNATION ACCOUNT</p>
+      <h1 id="profile-title">My Profile</h1>
+      <p class="pn-account-intro">Keep your contact details and organizer information up to date.</p>
+      <div id="profile-message" class="pn-account-message" role="status" aria-live="polite"></div>
+      <div id="profile-signed-out" class="pn-account-actions" hidden>
+        <p>Sign in to view and update your profile.</p>
+        <a class="pn-button pn-button-primary" href="/login?next=%2Fprofile">Sign In</a>
+        <a class="pn-button pn-button-outline" href="/signup?next=%2Fprofile">Create Account</a>
+      </div>
+      <form id="profile-form" class="pn-account-form" hidden>
+        <div class="pn-profile-role"><span>Account type</span><strong id="profile-role">Player</strong></div>
+        <label>Full name<input id="profile-name" name="fullName" autocomplete="name" required minlength="2" maxlength="100"></label>
+        <label>Email<input id="profile-email" type="email" autocomplete="email" readonly></label>
+        <label>Phone<input id="profile-phone" name="phone" type="tel" autocomplete="tel"></label>
+        <fieldset id="profile-host-fields" hidden>
+          <legend>Organizer details</legend>
+          <label>Organizer type<select id="profile-organisation-type"><option value="organisation">Organisation</option><option value="individual">Individual organizer</option></select></label>
+          <label id="profile-organisation-wrap">Organisation name<input id="profile-organisation" maxlength="120"></label>
+          <label>City<input id="profile-city" autocomplete="address-level2"></label>
+          <fieldset class="pn-sport-options"><legend>Sports you run</legend>
+            <label><input type="checkbox" name="profile-sport" value="Pickleball"> Pickleball</label>
+            <label><input type="checkbox" name="profile-sport" value="Tennis"> Tennis</label>
+            <label><input type="checkbox" name="profile-sport" value="Padel"> Padel</label>
+            <label><input type="checkbox" name="profile-sport" value="Badminton"> Badminton</label>
+            <label><input type="checkbox" name="profile-sport" value="Table Tennis"> Table Tennis</label>
+            <label><input type="checkbox" name="profile-sport" value="Other"> Other</label>
+          </fieldset>
+          <p id="profile-host-error" class="pn-account-error" role="status"></p>
+        </fieldset>
+        <button class="pn-button pn-button-primary" type="submit">Save Profile</button>
+        <a id="profile-become-host" class="pn-button pn-button-outline" href="/host/register" hidden>Become a host</a>
+      </form>
+    </section>
+  </main>
+  <script>
+    const profileMessage = document.getElementById('profile-message');
+    const profileForm = document.getElementById('profile-form');
+    const profileSignedOut = document.getElementById('profile-signed-out');
+    let signedInUser = null;
+    function profileError(data) { return data?.error?.message || data?.error || 'Could not load your profile.'; }
+    function checkedProfileSports() { return [...document.querySelectorAll('input[name="profile-sport"]:checked')].map(input => input.value); }
+    function setProfileMessage(message, kind = '') {
+      profileMessage.textContent = message;
+      profileMessage.dataset.kind = kind;
+      profileMessage.hidden = !message;
+    }
+    async function loadProfile() {
+      try {
+        const response = await fetch('/api/auth/profile', { credentials: 'same-origin', headers: { Accept: 'application/json' } });
+        if (response.status === 401) { profileSignedOut.hidden = false; return; }
+        const data = await response.json();
+        if (!response.ok) throw new Error(profileError(data));
+        signedInUser = data.user;
+        const user = data.user;
+        profileForm.hidden = false;
+        document.getElementById('profile-name').value = user.fullName || '';
+        document.getElementById('profile-email').value = user.email || '';
+        document.getElementById('profile-phone').value = user.phone || '';
+        document.getElementById('profile-role').textContent = user.role === 'host' ? 'Host' : user.role === 'admin' ? 'Admin' : 'Player';
+        const isHost = user.role === 'host';
+        document.getElementById('profile-host-fields').hidden = !isHost;
+        document.getElementById('profile-become-host').hidden = user.role !== 'player';
+        if (isHost && user.hostProfile) {
+          const host = user.hostProfile;
+          document.getElementById('profile-organisation-type').value = host.organisationType;
+          document.getElementById('profile-organisation').value = host.organisationName;
+          document.getElementById('profile-city').value = host.city;
+          document.querySelectorAll('input[name="profile-sport"]').forEach(input => { input.checked = host.sports.includes(input.value); });
+          document.getElementById('profile-phone').value = host.phone || user.phone || '';
+        }
+      } catch (error) {
+        setProfileMessage(error instanceof TypeError ? 'Server unreachable. Check your connection and try again.' : error.message, 'error');
+      }
+    }
+    document.getElementById('profile-organisation-type').addEventListener('change', event => {
+      const individual = event.target.value === 'individual';
+      document.getElementById('profile-organisation-wrap').hidden = individual;
+      if (individual) document.getElementById('profile-organisation').value = 'Individual organizer';
+    });
+    profileForm.addEventListener('submit', async event => {
+      event.preventDefault();
+      const button = profileForm.querySelector('button[type="submit"]');
+      const hostError = document.getElementById('profile-host-error');
+      hostError.textContent = '';
+      const payload = { fullName: document.getElementById('profile-name').value.trim(), phone: document.getElementById('profile-phone').value.trim() };
+      if (signedInUser?.role === 'host') {
+        payload.organisationType = document.getElementById('profile-organisation-type').value;
+        payload.organisationName = payload.organisationType === 'individual' ? 'Individual organizer' : document.getElementById('profile-organisation').value.trim();
+        payload.city = document.getElementById('profile-city').value.trim();
+        payload.sports = checkedProfileSports();
+        if (!payload.city || !payload.organisationName || !payload.sports.length) { hostError.textContent = 'Enter an organizer name, city, and at least one sport.'; return; }
+      }
+      button.disabled = true;
+      button.textContent = 'Saving…';
+      setProfileMessage('');
+      try {
+        const response = await fetch('/api/auth/profile', { method: 'PATCH', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(payload) });
+        const data = await response.json();
+        if (!response.ok) throw new Error(profileError(data));
+        signedInUser = data.user;
+        document.getElementById('profile-role').textContent = data.user.role === 'host' ? 'Host' : 'Player';
+        setProfileMessage('Profile saved.', 'success');
+        await window.playNationRefreshShell?.();
+      } catch (error) {
+        setProfileMessage(error instanceof TypeError ? 'Server unreachable. Check your connection and try again.' : error.message, 'error');
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Save Profile';
+      }
+    });
+    loadProfile();
+  </script>
+</body>
+</html>

@@ -268,6 +268,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       <!-- Upcoming India Tournaments Grid -->
       <div id="tournaments-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch"></div>
+      <p id="tournaments-loading" class="hidden text-center text-light-on-surface-variant" role="status" aria-live="polite">Refreshing tournament data…</p>
 
       <!-- Empty State -->
       <div id="empty-state" class="hidden bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-section text-center flex flex-col items-center gap-gutter-md">
@@ -444,20 +445,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
     function saveState(st) {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); } catch (e) {}
-      if (location.protocol.startsWith('http')) {
-        fetch('/api/v1/platform', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(st) }).catch(() => {});
-      }
-    }
-
-    if (location.protocol.startsWith('http')) {
-      fetch('/api/v1/platform').then(r => r.ok ? r.json() : null).then(res => {
-        if (res && res.data && Array.isArray(res.data.tournaments)) {
-          state = res.data;
-          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-          syncHeaderProfile();
-          renderTournaments();
-        }
-      }).catch(() => {});
     }
 
     let state = loadState();

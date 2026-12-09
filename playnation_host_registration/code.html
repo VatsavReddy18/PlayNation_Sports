@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Register as a Host | PlayNation</title>
+  <meta name="description" content="Upgrade your PlayNation player account to organize sports tournaments and events.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/playnation_all_in_one_app/components/baseline.css">
+  <script type="module" src="/playnation_all_in_one_app/components/playnation-shell.js"></script>
+</head>
+<body class="pn-account-page">
+  <main class="pn-account-main">
+    <section class="pn-account-card" aria-labelledby="host-register-title">
+      <p class="pn-account-eyebrow">ONE ACCOUNT, TWO WAYS TO PLAY</p>
+      <h1 id="host-register-title">Become a host</h1>
+      <p class="pn-account-intro">Upgrade this account to organize tournaments and sports events. Your player profile stays with the same account.</p>
+      <div id="host-register-message" class="pn-account-message" role="status" aria-live="polite"></div>
+      <div id="host-register-signed-out" class="pn-account-actions" hidden>
+        <p>Sign in to the player account you want to upgrade.</p>
+        <a class="pn-button pn-button-primary" href="/login?next=%2Fhost%2Fregister">Sign In</a>
+        <a class="pn-button pn-button-outline" href="/signup?role=host">Create a Host Account</a>
+      </div>
+      <div id="host-register-existing" class="pn-account-actions" hidden>
+        <p>This account already has organizer access.</p>
+        <a class="pn-button pn-button-primary" href="/host">Open Host Console</a>
+        <a class="pn-button pn-button-outline" href="/profile">My Profile</a>
+      </div>
+      <form id="host-register-form" class="pn-account-form" hidden>
+        <label>Organizer type<select id="host-organisation-type"><option value="organisation">Organisation</option><option value="individual">Individual organizer</option></select></label>
+        <label id="host-organisation-wrap">Organisation name<input id="host-organisation" autocomplete="organization" maxlength="120"></label>
+        <label>City<input id="host-city" autocomplete="address-level2" required></label>
+        <fieldset class="pn-sport-options"><legend>Sports you run</legend>
+          <label><input type="checkbox" name="host-sport" value="Pickleball"> Pickleball</label>
+          <label><input type="checkbox" name="host-sport" value="Tennis"> Tennis</label>
+          <label><input type="checkbox" name="host-sport" value="Padel"> Padel</label>
+          <label><input type="checkbox" name="host-sport" value="Badminton"> Badminton</label>
+          <label><input type="checkbox" name="host-sport" value="Table Tennis"> Table Tennis</label>
+          <label><input type="checkbox" name="host-sport" value="Other"> Other</label>
+        </fieldset>
+        <label>Phone number<input id="host-phone" type="tel" autocomplete="tel" required></label>
+        <label class="pn-terms"><input id="host-terms" type="checkbox" required> I accept the PlayNation host terms.</label>
+        <p id="host-register-error" class="pn-account-error" role="status"></p>
+        <button class="pn-button pn-button-primary" type="submit">Upgrade to Host</button>
+      </form>
+    </section>
+  </main>
+  <script>
+    const message = document.getElementById('host-register-message');
+    const form = document.getElementById('host-register-form');
+    const errorBox = document.getElementById('host-register-error');
+    function hostStatus(text, kind = '') { message.textContent = text; message.dataset.kind = kind; message.hidden = !text; }
+    async function checkHostRegistration() {
+      try {
+        const response = await fetch('/api/auth/me', { credentials: 'same-origin', headers: { Accept: 'application/json' } });
+        if (response.status === 401) { document.getElementById('host-register-signed-out').hidden = false; return; }
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error?.message || data.error || 'Could not check your account.');
+        if (data.user.role !== 'player') { document.getElementById('host-register-existing').hidden = false; return; }
+        form.hidden = false;
+        document.getElementById('host-phone').value = data.user.phone || '';
+      } catch (error) {
+        hostStatus(error instanceof TypeError ? 'Server unreachable. Check your connection and try again.' : error.message, 'error');
+      }
+    }
+    document.getElementById('host-organisation-type').addEventListener('change', event => {
+      const individual = event.target.value === 'individual';
+      document.getElementById('host-organisation-wrap').hidden = individual;
+      if (individual) document.getElementById('host-organisation').value = 'Individual organizer';
+    });
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      errorBox.textContent = '';
+      const organisationType = document.getElementById('host-organisation-type').value;
+      const payload = {
+        organisationType,
+        organisationName: organisationType === 'individual' ? 'Individual organizer' : document.getElementById('host-organisation').value.trim(),
+        city: document.getElementById('host-city').value.trim(),
+        sports: [...document.querySelectorAll('input[name="host-sport"]:checked')].map(input => input.value),
+        phone: document.getElementById('host-phone').value.trim(),
+        hostTermsAccepted: document.getElementById('host-terms').checked
+      };
+      if (!payload.organisationName || !payload.city || !payload.sports.length || !payload.phone || !payload.hostTermsAccepted) {
+        errorBox.textContent = 'Complete the organizer details, choose a sport, and accept the host terms.';
+        return;
+      }
+      const button = form.querySelector('button[type="submit"]');
+      button.disabled = true; button.textContent = 'Upgrading…'; hostStatus('');
+      try {
+        const response = await fetch('/api/v1/hosts/upgrade', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(payload) });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error?.message || data.error || 'Could not upgrade this account.');
+        hostStatus('Your account now has host access. Opening the Host Console…', 'success');
+        await window.playNationRefreshShell?.();
+        location.assign('/host');
+      } catch (error) {
+        errorBox.textContent = error instanceof TypeError ? 'Server unreachable. Check your connection and try again.' : error.message;
+        button.disabled = false; button.textContent = 'Upgrade to Host';
+      }
+    });
+    checkHostRegistration();
+  </script>
+</body>
+</html>

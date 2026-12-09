@@ -125,7 +125,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 <script type="module" src="/playnation_all_in_one_app/components/playnation-shell.js"></script>
 </head>
 <body class="bg-light-surface text-light-on-surface font-body antialiased baseline-auth">
-  <div class="min-h-[1024px] flex flex-col bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <div class="pn-auth-layout min-h-[1024px] flex flex-col bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
 
     <!-- Minimal Auth Header -->
     <header class="bg-light-surface-container-lowest border-b border-light-outline-variant">
@@ -159,6 +159,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
         <form id="signup-form" class="p-gutter-xl flex flex-col gap-gutter-md" novalidate>
           <div id="signup-alert" role="alert" class="hidden px-gutter-md py-gutter-sm rounded border border-light-error bg-light-surface-container-low text-light-error font-body text-body-sm"></div>
+          <div role="group" aria-label="Account type" class="grid grid-cols-2 gap-gutter-xs rounded-full bg-light-surface-container-low p-gutter-xs">
+            <button id="signup-player-mode" type="button" data-signup-role="player" aria-pressed="true" class="rounded-full px-gutter-sm py-gutter-sm font-label text-label-sm">I'm a Player</button>
+            <button id="signup-host-mode" type="button" data-signup-role="host" aria-pressed="false" class="rounded-full px-gutter-sm py-gutter-sm font-label text-label-sm">I'm a Host or Organizer</button>
+          </div>
+          <input id="signup-role" name="role" type="hidden" value="player">
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
             <div class="flex flex-col gap-gutter-xs">
@@ -167,10 +172,44 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </div>
 
             <div class="flex flex-col gap-gutter-xs">
-              <label for="signup-phone" class="font-label text-label-md text-light-on-surface">Phone number <span class="text-light-on-surface-variant font-body">(optional)</span></label>
+              <label id="signup-phone-label" for="signup-phone" class="font-label text-label-md text-light-on-surface">Phone number <span class="text-light-on-surface-variant font-body">(optional)</span></label>
               <input id="signup-phone" name="phone" type="tel" autocomplete="tel" placeholder="+91 98765 43210" class="w-full rounded border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md py-gutter-sm px-gutter-md min-h-[44px] focus:border-light-primary focus:ring-light-primary">
             </div>
           </div>
+
+          <section id="host-signup-fields" class="hidden flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-low p-gutter-md" aria-label="Host details">
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="signup-organisation-type" class="font-label text-label-md text-light-on-surface">Organizer type</label>
+              <select id="signup-organisation-type" class="rounded border-light-outline-variant bg-light-surface-container-lowest min-h-10 px-gutter-md font-body text-body-md">
+                <option value="organisation">Organisation</option>
+                <option value="individual">Individual organizer</option>
+              </select>
+            </div>
+            <div id="signup-organisation-wrap" class="flex flex-col gap-gutter-xs">
+              <label for="signup-organisation" class="font-label text-label-md text-light-on-surface">Organisation name</label>
+              <input id="signup-organisation" type="text" autocomplete="organization" class="rounded border-light-outline-variant bg-light-surface-container-lowest min-h-10 px-gutter-md font-body text-body-md">
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="signup-city" class="font-label text-label-md text-light-on-surface">City</label>
+              <input id="signup-city" type="text" autocomplete="address-level2" class="rounded border-light-outline-variant bg-light-surface-container-lowest min-h-10 px-gutter-md font-body text-body-md">
+            </div>
+            <fieldset class="flex flex-col gap-gutter-xs">
+              <legend class="font-label text-label-md text-light-on-surface">Sports you run</legend>
+              <div class="grid grid-cols-2 gap-gutter-xs text-body-sm">
+                <label><input type="checkbox" name="host-sport" value="Pickleball"> Pickleball</label>
+                <label><input type="checkbox" name="host-sport" value="Tennis"> Tennis</label>
+                <label><input type="checkbox" name="host-sport" value="Padel"> Padel</label>
+                <label><input type="checkbox" name="host-sport" value="Badminton"> Badminton</label>
+                <label><input type="checkbox" name="host-sport" value="Table Tennis"> Table Tennis</label>
+                <label><input type="checkbox" name="host-sport" value="Other"> Other</label>
+              </div>
+            </fieldset>
+            <label class="inline-flex items-start gap-gutter-sm text-body-sm text-light-on-surface-variant">
+              <input id="host-terms" type="checkbox" class="mt-0.5 rounded border-light-outline-variant text-light-primary">
+              <span>I accept the PlayNation host terms.</span>
+            </label>
+            <p id="signup-host-error" class="pn-field-error" role="status"></p>
+          </section>
 
           <div class="flex flex-col gap-gutter-xs">
             <label for="signup-email" class="font-label text-label-md text-light-on-surface">Email address</label>
@@ -206,7 +245,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             Use at least 8 characters. Your account starts with Player access.
           </p>
 
-          <label class="inline-flex items-start gap-gutter-sm cursor-pointer select-none">
+          <label id="player-terms-wrap" class="inline-flex items-start gap-gutter-sm cursor-pointer select-none">
             <input id="signup-terms" type="checkbox" required class="mt-0.5 rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
             <span class="font-body text-body-sm text-light-on-surface-variant">
               I agree to the PlayNation Terms and Code of Conduct.
@@ -221,6 +260,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             Already have an account?
             <a href="/login" class="font-label text-label-md text-light-primary hover:underline ml-gutter-xs">Sign in</a>
           </p>
+          <p class="text-center font-body text-body-sm text-light-on-surface-variant">Already have an account? <a href="/host/register" class="font-label text-light-primary hover:underline">Register as a Host</a></p>
         </form>
       </div>
     </main>
@@ -238,6 +278,33 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </div>
 
   <script>
+    function selectSignupRole(role) {
+      const host = role === 'host';
+      document.getElementById('signup-role').value = host ? 'host' : 'player';
+      try { localStorage.setItem('playnation-mode', host ? 'host' : 'player'); } catch {}
+      document.getElementById('host-signup-fields').classList.toggle('hidden', !host);
+      document.getElementById('player-terms-wrap').classList.toggle('hidden', host);
+      const phone = document.getElementById('signup-phone');
+      phone.required = host;
+      document.getElementById('signup-phone-label').textContent = host ? 'Phone number (required)' : 'Phone number (optional)';
+      document.getElementById('pw-hint').textContent = host ? 'Create an organizer account to manage your sports events.' : 'Use at least 8 characters. Your account starts with Player access.';
+      document.getElementById('signup-submit').querySelector('span').textContent = host ? 'Create Host Account' : 'Create Account';
+      document.querySelectorAll('[data-signup-role]').forEach(button => {
+        const active = button.dataset.signupRole === (host ? 'host' : 'player');
+        button.setAttribute('aria-pressed', String(active));
+        button.classList.toggle('bg-light-primary', active);
+        button.classList.toggle('text-light-on-primary', active);
+      });
+    }
+
+    document.querySelectorAll('[data-signup-role]').forEach(button => button.addEventListener('click', () => selectSignupRole(button.dataset.signupRole)));
+    document.getElementById('signup-organisation-type').addEventListener('change', event => {
+      const individual = event.target.value === 'individual';
+      document.getElementById('signup-organisation-wrap').classList.toggle('hidden', individual);
+      document.getElementById('signup-organisation').value = individual ? 'Individual organizer' : '';
+    });
+    selectSignupRole(new URLSearchParams(location.search).get('role') === 'host' ? 'host' : 'player');
+
     function togglePassword(inputId, iconId) {
       const input = document.getElementById(inputId);
       const icon = document.getElementById(iconId);
@@ -256,6 +323,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         }
       } catch {}
       const role = user?.role;
+      if (role === 'host' && localStorage.getItem('playnation-mode') === 'player') return '/discover';
       return role === 'admin' ? '/dashboard' : role === 'host' ? '/host' : '/discover';
     }
 
@@ -280,14 +348,21 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       const emailError = document.getElementById('signup-email-error');
       const passwordError = document.getElementById('signup-password-error');
       const confirmError = document.getElementById('signup-confirm-error');
+      const hostError = document.getElementById('signup-host-error');
       emailError.textContent = ''; passwordError.textContent = ''; confirmError.textContent = '';
+      hostError.textContent = '';
 
       const fullName = document.getElementById('signup-name').value.trim();
       const phone = document.getElementById('signup-phone').value.trim();
       const email = document.getElementById('signup-email').value.trim();
       const password = document.getElementById('signup-password').value;
       const confirmPassword = document.getElementById('signup-confirm').value;
-      const termsAccepted = document.getElementById('signup-terms').checked;
+      const role = document.getElementById('signup-role').value;
+      const termsAccepted = role === 'host' ? document.getElementById('host-terms').checked : document.getElementById('signup-terms').checked;
+      const organisationType = document.getElementById('signup-organisation-type').value;
+      const organisationName = organisationType === 'individual' ? 'Individual organizer' : document.getElementById('signup-organisation').value.trim();
+      const city = document.getElementById('signup-city').value.trim();
+      const sports = [...document.querySelectorAll('input[name="host-sport"]:checked')].map(input => input.value);
 
       if (fullName.length < 2) {
         alertBox.textContent = 'Enter your full name (at least 2 characters).';
@@ -306,20 +381,28 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         confirmError.textContent = 'Passwords do not match.';
         return;
       }
-      if (!termsAccepted) {
+      if (role === 'host') {
+        if (!phone || !city || sports.length === 0 || (organisationType === 'organisation' && !organisationName)) {
+          hostError.textContent = 'Enter your phone, city, organizer name, and at least one sport.';
+          return;
+        }
+        if (!termsAccepted) { hostError.textContent = 'Accept the host terms to continue.'; return; }
+      } else if (!termsAccepted) {
         alertBox.textContent = 'Accept the terms to create an account.';
         alertBox.classList.remove('hidden');
         return;
       }
 
       btn.disabled = true;
-      btn.textContent = 'Creating account...';
+      btn.querySelector('span').textContent = role === 'host' ? 'Creating host account...' : 'Creating account...';
       try {
+        const payload = { fullName, phone: phone || null, email, password, confirmPassword, role, termsAccepted };
+        if (role === 'host') Object.assign(payload, { organisationName, organisationType, city, sports, hostTermsAccepted: termsAccepted });
         const res = await fetch('/api/auth/signup', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           credentials: 'same-origin',
-          body: JSON.stringify({ fullName, phone: phone || null, email, password, confirmPassword, termsAccepted })
+          body: JSON.stringify(payload)
         });
         if (!(res.headers.get('content-type') || '').includes('application/json')) throw new Error(`The authentication API returned an unexpected response (HTTP ${res.status}). Start the backend with npm start.`);
         const data = await res.json();
@@ -328,9 +411,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           if (res.status === 409 || /already exists/i.test(message)) emailError.textContent = 'An account with this email already exists.';
           else if (/valid email/i.test(message)) emailError.textContent = 'Enter a valid email address.';
           else if (/at least 8 characters/i.test(message)) passwordError.textContent = 'Password must be at least 8 characters.';
+          else if (role === 'host') hostError.textContent = message;
           else { alertBox.textContent = message; alertBox.classList.remove('hidden'); }
           btn.disabled = false;
-          btn.textContent = 'Create Account';
+          btn.querySelector('span').textContent = role === 'host' ? 'Create Host Account' : 'Create Account';
           return;
         }
         sessionStorage.setItem('pn-skip-loader','1');
@@ -341,7 +425,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           : (error.message || 'Unable to create account.');
         alertBox.classList.remove('hidden');
         btn.disabled = false;
-        btn.textContent = 'Create Account';
+        btn.querySelector('span').textContent = role === 'host' ? 'Create Host Account' : 'Create Account';
       }
     });
 

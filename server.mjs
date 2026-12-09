@@ -1,6 +1,6 @@
 import { createServer } from 'node:http';
-import { createReadStream, existsSync, mkdirSync, statSync } from 'node:fs';
-import { dirname, extname, normalize, resolve, sep } from 'node:path';
+import { createReadStream, existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
+import { dirname, extname, join, normalize, resolve, sep } from 'node:path';
 import { randomBytes, createHash } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
@@ -50,18 +50,51 @@ export function createApplication(options = {}) {
     const marks = settings.adminEmails.map(() => '?').join(',');
     db.prepare(`UPDATE users SET role = 'admin' WHERE lower(email) IN (${marks})`).run(...settings.adminEmails);
   }
+  db.exec(`CREATE TABLE IF NOT EXISTS migration_history (
+    version INTEGER PRIMARY KEY,
+    filename TEXT NOT NULL UNIQUE,
+    checksum TEXT NOT NULL,
+    applied_at TEXT NOT NULL DEFAULT (datetime('now'))
+  )`);
+  const migrationName = '001_host_profiles.sql';
+  const migrationSql = readFileSync(join(root, 'migrations', migrationName), 'utf8');
+  const migrationChecksum = createHash('sha256').update(migrationSql).digest('hex');
+  const appliedMigration = db.prepare('SELECT filename, checksum FROM migration_history WHERE version = ?').get(1);
+  if (appliedMigration) {
+    if (appliedMigration.filename !== migrationName || appliedMigration.checksum !== migrationChecksum) {
+      throw new Error(`Migration 001 checksum mismatch for ${migrationName}.`);
+    }
+  } else {
+    db.exec('BEGIN IMMEDIATE');
+    try {
+      db.exec(migrationSql);
+      db.prepare('INSERT INTO migration_history (version, filename, checksum) VALUES (?, ?, ?)').run(1, migrationName, migrationChecksum);
+      db.exec('COMMIT');
+    } catch (error) {
+      db.exec('ROLLBACK');
+      throw error;
+    }
+  }
   initializeContactModel(db);
 
   const statements = {
     userByEmail: db.prepare('SELECT id, full_name AS fullName, email, phone, role FROM users WHERE email = ?'),
     userById: db.prepare('SELECT id, full_name AS fullName, email, phone, role FROM users WHERE id = ?'),
-    createUser: db.prepare('INSERT INTO users (id, full_name, email, phone, password_hash) VALUES (?, ?, ?, ?, ?)'),
+    createUser: db.prepare('INSERT INTO users (id, full_name, email, phone, password_hash, role) VALUES (?, ?, ?, ?, ?, ?)'),
     passwordByEmail: db.prepare('SELECT id, password_hash FROM users WHERE email = ?'),
     createSession: db.prepare('INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)'),
     sessionUser: db.prepare(`SELECT u.id, u.full_name AS fullName, u.email, u.phone, u.role, s.expires_at
       FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ?`),
     deleteSession: db.prepare('DELETE FROM sessions WHERE token_hash = ?'),
-    updateProfile: db.prepare('UPDATE users SET full_name = ?, phone = ? WHERE id = ?')
+    updateProfile: db.prepare('UPDATE users SET full_name = ?, phone = ? WHERE id = ?'),
+    hostProfileByUser: db.prepare(`SELECT organisation_name AS organisationName, organisation_type AS organisationType,
+      city, sports, phone, terms_accepted_at AS termsAcceptedAt, kyc_status AS kycStatus, created_at AS createdAt
+      FROM host_profiles WHERE user_id = ?`),
+    createHostProfile: db.prepare(`INSERT INTO host_profiles
+      (user_id, organisation_name, organisation_type, city, sports, phone, terms_accepted_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?)`),
+    updateHostProfile: db.prepare(`UPDATE host_profiles SET organisation_name = ?, organisation_type = ?, city = ?, sports = ?, phone = ? WHERE user_id = ?`),
+    promoteToHost: db.prepare("UPDATE users SET role = 'host' WHERE id = ? AND role = 'player'")
   };
   const cookieName = 'playnation_session';
   const digest = value => createHash('sha256').update(value).digest('hex');
@@ -146,8 +179,78 @@ export function createApplication(options = {}) {
     statements.createSession.run(digest(token), userId, Date.now() + maxAge * 1000);
     return { token, maxAge };
   }
+  function withTransaction(work) {
+    db.exec('BEGIN IMMEDIATE');
+    try {
+      const result = work();
+      db.exec('COMMIT');
+      return result;
+    } catch (error) {
+      db.exec('ROLLBACK');
+      throw error;
+    }
+  }
+  function publicUser(userId) {
+    const user = statements.userById.get(userId);
+    if (!user) return null;
+    const row = statements.hostProfileByUser.get(userId);
+    let hostProfile = null;
+    if (row) {
+      try { hostProfile = { ...row, sports: JSON.parse(row.sports) }; }
+      catch { hostProfile = { ...row, sports: [] }; }
+    }
+    return { ...user, hostProfile };
+  }
   function validEmail(email) {
     return typeof email === 'string' && email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  }
+  const supportedHostSports = new Set(['Pickleball', 'Tennis', 'Padel', 'Badminton', 'Table Tennis', 'Other']);
+  function validateHostProfile(body) {
+    const organisationType = body.organisationType === 'individual' ? 'individual' : body.organisationType === 'organisation' ? 'organisation' : '';
+    const organisationName = typeof body.organisationName === 'string' ? body.organisationName.trim() : '';
+    const city = typeof body.city === 'string' ? body.city.trim() : '';
+    const phone = typeof body.phone === 'string' ? body.phone.trim() : '';
+    const sports = Array.isArray(body.sports) ? [...new Set(body.sports)] : [];
+    if (!organisationType) return { error: 'Choose an organizer type.' };
+    if (organisationType === 'organisation' && (organisationName.length < 2 || organisationName.length > 120)) return { error: 'Enter your organisation name.' };
+    if (city.length < 2 || city.length > 100) return { error: 'Enter your city.' };
+    if (sports.length < 1 || sports.length > supportedHostSports.size || sports.some(sport => !supportedHostSports.has(sport))) return { error: 'Choose at least one supported sport.' };
+    if (phone.replace(/\D/g, '').length < 7 || phone.length > 40) return { error: 'Enter a valid phone number.' };
+    if (!(body.hostTermsAccepted === true || body.termsAccepted === true)) return { error: 'Accept the host terms to continue.' };
+    return { value: { organisationName: organisationName || 'Individual organizer', organisationType, city, sports, phone } };
+  }
+  const authRateLimits = settings.authRateLimits || {
+    signup: createContactRateLimiter({ limit: 5 }),
+    login: createContactRateLimiter({ limit: 5 })
+  };
+  function rateLimitAuth(req, kind) {
+    const address = req.socket.remoteAddress || 'unknown';
+    authRateLimits[kind](`${address}:${kind}`);
+  }
+  function createHostProfile(userId, profile) {
+    statements.createHostProfile.run(userId, profile.organisationName, profile.organisationType, profile.city,
+      JSON.stringify(profile.sports), profile.phone, new Date().toISOString());
+  }
+  async function hostRoute(req, res, pathname) {
+    if (req.method !== 'POST' || pathname !== '/api/v1/hosts/upgrade') return false;
+    const user = await requireUser(req, res);
+    if (!user) return true;
+    if (user.role !== 'player') return json(res, 403, { error: 'Only player accounts can register as a host.' }), true;
+    const body = await readBody(req);
+    const parsed = validateHostProfile(body);
+    if (parsed.error) return json(res, 400, { error: parsed.error }), true;
+    try {
+      withTransaction(() => {
+        createHostProfile(user.id, parsed.value);
+        const result = statements.promoteToHost.run(user.id);
+        if (result.changes !== 1) throw Object.assign(new Error('Only player accounts can register as a host.'), { status: 403 });
+      });
+    } catch (error) {
+      if (error.status) return json(res, error.status, { error: error.message }), true;
+      if (String(error.message).includes('UNIQUE')) return json(res, 409, { error: 'A host profile already exists for this account.' }), true;
+      throw error;
+    }
+    return json(res, 201, { message: 'Host profile created.', user: publicUser(user.id) }), true;
   }
   async function authRoute(req, res, pathname) {
     if (req.method === 'GET' && pathname === '/api/auth/me') {
@@ -156,29 +259,43 @@ export function createApplication(options = {}) {
       return true;
     }
     if (req.method === 'POST' && pathname === '/api/auth/signup') {
+      rateLimitAuth(req, 'signup');
       const body = await readBody(req);
       const fullName = typeof body.fullName === 'string' ? body.fullName.trim() : '';
       const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
       const password = typeof body.password === 'string' ? body.password : '';
       const confirmPassword = typeof body.confirmPassword === 'string' ? body.confirmPassword : password;
-      const termsAccepted = body.termsAccepted === true || body.acceptedTerms === true;
+      const role = body.role === undefined ? 'player' : body.role;
+      if (!['player', 'host'].includes(role)) return json(res, 400, { error: 'Choose Player or Host to create an account.' }), true;
       if (fullName.length < 2 || fullName.length > 100) return json(res, 400, { error: 'Enter your name (2 to 100 characters).' }), true;
       if (!validEmail(email)) return json(res, 400, { error: 'Enter a valid email address.' }), true;
       if (password.length < 8 || Buffer.byteLength(password, 'utf8') > 72) return json(res, 400, { error: 'Password must be at least 8 characters and no more than 72 bytes.' }), true;
       if (confirmPassword !== password) return json(res, 400, { error: 'Passwords do not match.' }), true;
-      if (!termsAccepted) return json(res, 400, { error: 'Accept the terms to create an account.' }), true;
+      const termsAccepted = body.termsAccepted === true || body.acceptedTerms === true;
+      let hostProfile = null;
+      if (role === 'host') {
+        const parsed = validateHostProfile(body);
+        if (parsed.error) return json(res, 400, { error: parsed.error }), true;
+        hostProfile = parsed.value;
+      } else if (!termsAccepted) return json(res, 400, { error: 'Accept the terms to create an account.' }), true;
       if (statements.userByEmail.get(email)) return json(res, 409, { error: 'An account with this email already exists.' }), true;
       const userId = randomBytes(16).toString('hex');
       const passwordHash = await bcrypt.hash(password, 12);
-      try { statements.createUser.run(userId, fullName, email, typeof body.phone === 'string' ? body.phone.trim().slice(0, 40) || null : null, passwordHash); }
+      try {
+        withTransaction(() => {
+          statements.createUser.run(userId, fullName, email, hostProfile?.phone || (typeof body.phone === 'string' ? body.phone.trim().slice(0, 40) || null : null), passwordHash, role);
+          if (hostProfile) createHostProfile(userId, hostProfile);
+        });
+      }
       catch (error) {
         if (String(error.message).includes('UNIQUE')) return json(res, 409, { error: 'An account with this email already exists.' }), true;
         throw error;
       }
       const session = createSession(userId, body.remember === true || body.rememberMe === true);
-      return json(res, 201, { message: 'Account created successfully.', user: statements.userById.get(userId) }, { 'Set-Cookie': sessionCookie(session.token, session.maxAge) }), true;
+      return json(res, 201, { message: 'Account created successfully.', user: publicUser(userId) }, { 'Set-Cookie': sessionCookie(session.token, session.maxAge) }), true;
     }
     if (req.method === 'POST' && pathname === '/api/auth/login') {
+      rateLimitAuth(req, 'login');
       const body = await readBody(req);
       const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
       const password = typeof body.password === 'string' ? body.password : '';
@@ -186,7 +303,7 @@ export function createApplication(options = {}) {
       const row = statements.passwordByEmail.get(email);
       if (!row || !(await bcrypt.compare(password, row.password_hash))) return json(res, 401, { error: 'Email or password is incorrect.' }), true;
       const session = createSession(row.id, body.remember === true || body.rememberMe === true);
-      return json(res, 200, { message: 'Signed in successfully.', user: statements.userById.get(row.id) }, { 'Set-Cookie': sessionCookie(session.token, session.maxAge) }), true;
+      return json(res, 200, { message: 'Signed in successfully.', user: publicUser(row.id) }, { 'Set-Cookie': sessionCookie(session.token, session.maxAge) }), true;
     }
     if (req.method === 'POST' && pathname === '/api/auth/logout') {
       const token = cookies(req)[cookieName];
@@ -195,18 +312,38 @@ export function createApplication(options = {}) {
     }
     if (req.method === 'GET' && pathname === '/api/auth/profile') {
       const user = await requireUser(req, res);
-      if (user) json(res, 200, { user });
+      if (user) json(res, 200, { user: publicUser(user.id) });
       return true;
     }
     if (req.method === 'PATCH' && pathname === '/api/auth/profile') {
       const user = await requireUser(req, res);
       if (!user) return true;
       const body = await readBody(req);
-      const fullName = typeof body.fullName === 'string' ? body.fullName.trim() : '';
+      if (Object.hasOwn(body, 'role')) return json(res, 400, { error: 'Account role cannot be changed here.' }), true;
+      const fullName = body.fullName === undefined ? user.fullName : typeof body.fullName === 'string' ? body.fullName.trim() : '';
       if (fullName.length < 2 || fullName.length > 100) return json(res, 400, { error: 'Enter your name (2 to 100 characters).' }), true;
-      const phone = typeof body.phone === 'string' ? body.phone.trim().slice(0, 40) || null : null;
-      statements.updateProfile.run(fullName, phone, user.id);
-      return json(res, 200, { message: 'Profile updated.', user: statements.userById.get(user.id) }), true;
+      const phone = body.phone === undefined ? user.phone : typeof body.phone === 'string' ? body.phone.trim().slice(0, 40) || null : null;
+      let profile = null;
+      if (['organisationName', 'organisationType', 'city', 'sports'].some(field => Object.hasOwn(body, field))) {
+        if (user.role !== 'host') return json(res, 403, { error: 'Register as a host before editing host details.' }), true;
+        const existing = statements.hostProfileByUser.get(user.id);
+        if (!existing) return json(res, 409, { error: 'Host profile is unavailable.' }), true;
+        const parsed = validateHostProfile({
+          organisationName: body.organisationName === undefined ? existing.organisationName : body.organisationName,
+          organisationType: body.organisationType === undefined ? existing.organisationType : body.organisationType,
+          city: body.city === undefined ? existing.city : body.city,
+          sports: body.sports === undefined ? JSON.parse(existing.sports) : body.sports,
+          phone: body.phone === undefined ? existing.phone : body.phone,
+          hostTermsAccepted: true
+        });
+        if (parsed.error) return json(res, 400, { error: parsed.error }), true;
+        profile = parsed.value;
+      }
+      withTransaction(() => {
+        statements.updateProfile.run(fullName, phone, user.id);
+        if (profile) statements.updateHostProfile.run(profile.organisationName, profile.organisationType, profile.city, JSON.stringify(profile.sports), profile.phone, user.id);
+      });
+      return json(res, 200, { message: 'Profile updated.', user: publicUser(user.id) }), true;
     }
     return false;
   }
@@ -214,13 +351,21 @@ export function createApplication(options = {}) {
   const securityHeaders = helmet({ contentSecurityPolicy: false, crossOriginEmbedderPolicy: false, strictTransportSecurity: process.env.NODE_ENV === 'production' ? undefined : false });
   const rateLimit = settings.rateLimit || createContactRateLimiter();
   const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.ico': 'image/x-icon' };
+  const pageSafetyScript = `<style>
+    #pn-page-script-error[hidden]{display:none!important}#pn-page-script-error{position:fixed;z-index:2147483647;inset:0;display:grid;place-items:center;padding:1.25rem;background:rgba(8,25,54,.78);color:#0f2f63;font:16px/1.5 system-ui,sans-serif}#pn-page-script-error>div{width:min(100%,32rem);padding:2rem;border-radius:1.25rem;background:#fff;box-shadow:0 1rem 4rem rgba(0,0,0,.24)}#pn-page-script-error h1{margin:0 0 .75rem;font-size:1.5rem}#pn-page-script-error p{margin:0 0 1.25rem}#pn-page-script-error nav{display:flex;flex-wrap:wrap;gap:.75rem}#pn-page-script-error a,#pn-page-script-error button{display:inline-flex;align-items:center;justify-content:center;min-height:2.75rem;padding:.65rem 1rem;border:0;border-radius:999px;background:#c2e029;color:#0f2f63;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
+    #pn-noscript-warning{position:fixed;z-index:2147483646;inset:1rem 1rem auto;padding:1rem;border:2px solid #0f2f63;border-radius:1rem;background:#fff;color:#0f2f63;font:600 1rem/1.5 system-ui,sans-serif}
+  </style><script>
+    (()=>{let failure='';const render=()=>{if(!failure||!document.body)return;let panel=document.getElementById('pn-page-script-error');if(!panel){panel=document.createElement('section');panel.id='pn-page-script-error';panel.hidden=true;panel.setAttribute('role','alert');panel.setAttribute('aria-live','assertive');panel.innerHTML='<div><h1>This page hit a problem</h1><p data-pn-error-copy></p><nav><button type="button" data-pn-reload>Reload page</button><a href="/">Go to PlayNation home</a></nav></div>';document.body.append(panel);panel.querySelector('[data-pn-reload]').addEventListener('click',()=>location.reload())}panel.querySelector('[data-pn-error-copy]').textContent=failure;panel.hidden=false};const show=message=>{failure=message;if(document.body)render()};window.addEventListener('error',event=>{if(event.target?.tagName==='SCRIPT')show('A page script could not load. Reload the page or return home.');else if(event instanceof ErrorEvent)show('A page script stopped unexpectedly. Reload the page or return home.')},true);window.addEventListener('unhandledrejection',()=>show('A page script stopped unexpectedly. Reload the page or return home.'));document.addEventListener('DOMContentLoaded',render,{once:true})})();
+  </script>`;
   const pageRoutes = new Map([
     ['/','/playnation_all_in_one_app/code.html'], ['/login','/playnation_sign_in/code.html'], ['/signup','/playnation_create_account/code.html'],
     ['/app','/playnation_all_in_one_app/code.html'], ['/discover','/playnation_discover_tournaments/code.html'], ['/live','/playnation_live_match_centre/code.html'],
-    ['/rankings','/playnation_player_rankings/code.html'], ['/dashboard','/playnation_dashboard_host/code.html'], ['/host','/playnation_host_management_console/code.html']
+    ['/rankings','/playnation_player_rankings/code.html'], ['/dashboard','/playnation_dashboard_host/code.html'], ['/host','/playnation_host_management_console/code.html'],
+    ['/profile','/playnation_profile/code.html'], ['/host/register','/playnation_host_registration/code.html']
   ]);
   const legacyPageRoutes = new Map([
     ['/playnation_sign_in/code.html','/login'], ['/playnation_create_account/code.html','/signup'], ['/playnation_all_in_one_app/code.html','/app'],
+    ['/playnation_profile/code.html','/profile'], ['/playnation_host_registration/code.html','/host/register'],
     ['/playnation_discover_tournaments/code.html','/discover'], ['/playnation_live_match_centre/code.html','/live'], ['/playnation_player_rankings/code.html','/rankings'],
     ['/playnation_dashboard_host/code.html','/dashboard'], ['/playnation_host_management_console/code.html','/host'],
     ['/playnation_tournament_detail/code.html','/tournaments'],
@@ -242,6 +387,8 @@ export function createApplication(options = {}) {
           try { db.prepare('SELECT 1').get(); return json(res, 200, { status: 'ready', database: 'sqlite' }); }
           catch { throw Object.assign(new Error('Database is not ready.'), { status: 503, code: 'DATABASE_NOT_READY' }); }
         }
+        const hostHandled = await hostRoute(req, res, url.pathname);
+        if (hostHandled) return;
         const contactHandled = await handleContactRoute(req, res, { db, pathname: url.pathname, searchParams: url.searchParams, readBody, getUser: requireUser, rateLimit, json });
         if (contactHandled) return;
         const handled = await authRoute(req, res, url.pathname);
@@ -274,9 +421,15 @@ export function createApplication(options = {}) {
       const file = resolve(settings.siteRoot, `.${normalize(staticPath).replaceAll('/', sep)}`);
       if (file !== settings.siteRoot && !file.startsWith(settings.siteRoot + sep)) return json(res, 403, { error: 'Forbidden.' });
       if (!existsSync(file) || !statSync(file).isFile()) return json(res, 404, { error: 'Page not found.' });
-      res.writeHead(status, { 'Content-Type': mime[extname(file).toLowerCase()] || 'application/octet-stream' });
+      const contentType = mime[extname(file).toLowerCase()] || 'application/octet-stream';
+      res.writeHead(status, { 'Content-Type': contentType });
       if (req.method === 'HEAD') return res.end();
-      createReadStream(file).pipe(res);
+      if (extname(file).toLowerCase() === '.html') {
+        const pageHtml = readFileSync(file, 'utf8')
+          .replace(/<head([^>]*)>/i, `<head$1>${pageSafetyScript}`)
+          .replace(/<body([^>]*)>/i, `<body$1><noscript><aside id="pn-noscript-warning" role="alert">JavaScript is turned off. Enable JavaScript and reload PlayNation to use this page.</aside></noscript>`);
+        res.end(pageHtml);
+      } else createReadStream(file).pipe(res);
     } catch (error) {
       if (res.headersSent) { res.destroy(error); return; }
       if (req.url.startsWith('/api/')) return sendApiError(res, error);

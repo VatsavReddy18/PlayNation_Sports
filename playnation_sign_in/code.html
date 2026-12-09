@@ -125,7 +125,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 <script type="module" src="/playnation_all_in_one_app/components/playnation-shell.js"></script>
 </head>
 <body class="bg-light-surface text-light-on-surface font-body antialiased baseline-auth">
-  <div class="min-h-[1024px] flex flex-col bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <div class="pn-auth-layout min-h-[1024px] flex flex-col bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
 
     <!-- Minimal Auth Header -->
     <header class="bg-light-surface-container-lowest border-b border-light-outline-variant">
@@ -160,6 +160,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
         <form id="login-form" class="p-gutter-xl flex flex-col gap-gutter-md" novalidate>
           <div id="login-alert" role="alert" class="hidden px-gutter-md py-gutter-sm rounded border border-light-error bg-light-surface-container-low text-light-error font-body text-body-sm"></div>
+          <div role="group" aria-label="Sign in mode" class="grid grid-cols-2 gap-gutter-xs rounded-full bg-light-surface-container-low p-gutter-xs">
+            <button id="login-player-mode" type="button" data-login-mode="player" aria-pressed="true" class="rounded-full px-gutter-sm py-gutter-sm font-label text-label-sm">Player</button>
+            <button id="login-host-mode" type="button" data-login-mode="host" aria-pressed="false" class="rounded-full px-gutter-sm py-gutter-sm font-label text-label-sm">Host</button>
+          </div>
 
           <div class="flex flex-col gap-gutter-xs">
             <label for="login-email" class="font-label text-label-md text-light-on-surface">Email address</label>
@@ -194,6 +198,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             New to PlayNation?
             <a href="/signup" class="font-label text-label-md text-light-primary hover:underline ml-gutter-xs">Create an account</a>
           </p>
+          <p class="text-center font-body text-body-sm text-light-on-surface-variant"><a href="/signup?role=host" class="font-label text-light-primary hover:underline">Register as a Host</a></p>
         </form>
       </div>
     </main>
@@ -249,6 +254,20 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </div>
 
   <script>
+    let selectedLoginMode = 'player';
+    function selectLoginMode(mode) {
+      selectedLoginMode = mode === 'host' ? 'host' : 'player';
+      try { localStorage.setItem('playnation-mode', selectedLoginMode); } catch {}
+      document.querySelectorAll('[data-login-mode]').forEach(button => {
+        const active = button.dataset.loginMode === selectedLoginMode;
+        button.setAttribute('aria-pressed', String(active));
+        button.classList.toggle('bg-light-primary', active);
+        button.classList.toggle('text-light-on-primary', active);
+      });
+    }
+    document.querySelectorAll('[data-login-mode]').forEach(button => button.addEventListener('click', () => selectLoginMode(button.dataset.loginMode)));
+    selectLoginMode(new URLSearchParams(location.search).get('role') === 'host' ? 'host' : 'player');
+
     function safeNextUrl(user) {
       try {
         const params = new URLSearchParams(window.location.search);
@@ -259,6 +278,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         }
       } catch {}
       const role = user?.role;
+      if (role === 'host' && localStorage.getItem('playnation-mode') === 'player') return '/discover';
       return role === 'admin' ? '/dashboard' : role === 'host' ? '/host' : '/discover';
     }
 
@@ -328,6 +348,19 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           return;
         }
         sessionStorage.setItem('pn-skip-loader','1');
+        if (selectedLoginMode === 'host' && data.user?.role === 'player') {
+          alertBox.replaceChildren(document.createTextNode('You signed in to a Player account. '));
+          const becomeHost = document.createElement('a');
+          becomeHost.href = '/host/register';
+          becomeHost.textContent = 'Become a host';
+          becomeHost.className = 'font-label underline';
+          alertBox.append(becomeHost, document.createTextNode(' when you are ready.'));
+          alertBox.classList.remove('hidden');
+          await window.playNationRefreshShell?.();
+          btn.disabled = false;
+          btn.textContent = 'Sign In';
+          return;
+        }
         window.location.replace(safeNextUrl(data.user));
       } catch (error) {
         alertBox.textContent = error instanceof TypeError

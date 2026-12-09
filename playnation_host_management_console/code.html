@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head>
+﻿<!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Host Console | PlayNation</title>
@@ -174,14 +174,22 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </header>
 
     <!-- Main Host Console -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-page-margin py-gutter-xl flex flex-col gap-gutter-xl">
+    <main id="host-console-main" data-access="blocked" class="flex-1 max-w-7xl w-full mx-auto px-page-margin py-gutter-xl flex flex-col gap-gutter-xl">
+      <section id="host-auth-gate" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-xl flex flex-col items-start gap-gutter-md" aria-live="polite">
+        <h1 class="font-headline text-headline-sm text-light-on-surface">Sign in to your Host Console</h1>
+        <p id="host-auth-message" class="font-body text-body-md text-light-on-surface-variant">Sign in with a host or admin account to manage tournaments and bookings.</p>
+        <div class="flex flex-wrap gap-gutter-sm">
+          <a href="/login?next=/host" class="px-gutter-lg py-gutter-sm rounded-full bg-light-primary text-light-on-primary font-label">Sign In</a>
+          <a href="/signup?next=/host" class="px-gutter-lg py-gutter-sm rounded-full border border-light-outline-variant text-light-on-surface font-label">Create Account</a>
+        </div>
+      </section>
 
       <!-- Host Identity & KYC / Payout Status Band -->
       <section class="bg-dark-surface text-dark-on-surface rounded-lg border border-dark-outline-variant p-gutter-xl flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-lg">
         <div class="flex flex-col gap-gutter-xs">
           <div class="flex flex-wrap items-center gap-gutter-sm">
             <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container-high border border-dark-outline-variant font-label text-label-sm text-lime-accent">HOST MODE</span>
-            <span id="host-kyc-badge" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container-high border border-dark-outline-variant font-label text-label-sm text-dark-on-surface">KYC Verified · HDFC ••4821</span>
+            <span id="host-kyc-badge" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container-high border border-dark-outline-variant font-label text-label-sm text-dark-on-surface">KYC Verified Â· HDFC â€¢â€¢4821</span>
           </div>
           <h1 id="host-greeting" class="font-headline text-headline-sm sm:text-headline-lg text-dark-on-surface" data-design-text-token="headline-lg">PlayNation Community</h1>
           <p id="host-payout-note" class="font-body text-body-md text-dark-on-surface-variant">Payouts settle two days after each event ends. Switch to Player Mode any time from the top bar.</p>
@@ -197,12 +205,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <section class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-gutter-md">
         <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg">
           <p class="font-label text-label-sm text-light-on-surface-variant">Collected This Month</p>
-          <p id="kpi-collected" class="font-mono text-mono-lg text-light-primary mt-gutter-xs tabular-nums">₹1,24,600</p>
+          <p id="kpi-collected" class="font-mono text-mono-lg text-light-primary mt-gutter-xs tabular-nums">â‚¹1,24,600</p>
           <p class="font-body text-body-sm text-light-on-surface-variant mt-gutter-xs">152 successful payments</p>
         </article>
         <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg">
           <p class="font-label text-label-sm text-light-on-surface-variant">Pending Payments</p>
-          <p id="kpi-pending" class="font-mono text-mono-lg text-warning mt-gutter-xs tabular-nums">₹4,800</p>
+          <p id="kpi-pending" class="font-mono text-mono-lg text-warning mt-gutter-xs tabular-nums">â‚¹4,800</p>
           <p class="font-body text-body-sm text-light-on-surface-variant mt-gutter-xs">Reminders active</p>
         </article>
         <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg">
@@ -217,7 +225,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </article>
         <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg col-span-2 md:col-span-1">
           <p class="font-label text-label-sm text-light-on-surface-variant">Next Payout</p>
-          <p id="kpi-payout" class="font-mono text-mono-lg text-success mt-gutter-xs tabular-nums">₹23,600</p>
+          <p id="kpi-payout" class="font-mono text-mono-lg text-success mt-gutter-xs tabular-nums">â‚¹23,600</p>
           <p class="font-body text-body-sm text-light-on-surface-variant mt-gutter-xs">T+2 settlement</p>
         </article>
       </section>
@@ -251,17 +259,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               </thead>
               <tbody id="host-events-tbody" class="divide-y divide-light-outline-variant font-body text-body-md">
                 <tr>
-                  <td class="px-gutter-lg py-gutter-md"><span class="font-label text-label-lg text-light-on-surface">Koramangala Smash Open</span><div class="text-body-sm text-light-on-surface-variant">Pickleball · Knockout · Smash Arena</div></td>
-                  <td class="px-gutter-lg py-gutter-md font-mono text-mono-sm">19–20 Dec</td>
+                  <td class="px-gutter-lg py-gutter-md"><span class="font-label text-label-lg text-light-on-surface">Koramangala Smash Open</span><div class="text-body-sm text-light-on-surface-variant">Pickleball Â· Knockout Â· Smash Arena</div></td>
+                  <td class="px-gutter-lg py-gutter-md font-mono text-mono-sm">19â€“20 Dec</td>
                   <td class="px-gutter-lg py-gutter-md font-mono text-mono-sm">30 / 32 teams</td>
-                  <td class="px-gutter-lg py-gutter-md font-mono text-mono-sm">₹800</td>
+                  <td class="px-gutter-lg py-gutter-md font-mono text-mono-sm">â‚¹800</td>
                   <td class="px-gutter-lg py-gutter-md"><span class="px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container text-light-primary font-label text-label-sm">Registration open</span></td>
                 </tr>
                 <tr>
-                  <td class="px-gutter-lg py-gutter-md"><span class="font-label text-label-lg text-light-on-surface">Sunday Futsal League</span><div class="text-body-sm text-light-on-surface-variant">Football 5-a-side · League · Turf Park</div></td>
+                  <td class="px-gutter-lg py-gutter-md"><span class="font-label text-label-lg text-light-on-surface">Sunday Futsal League</span><div class="text-body-sm text-light-on-surface-variant">Football 5-a-side Â· League Â· Turf Park</div></td>
                   <td class="px-gutter-lg py-gutter-md font-mono text-mono-sm">From 3 Jan</td>
                   <td class="px-gutter-lg py-gutter-md font-mono text-mono-sm">8 / 10 teams</td>
-                  <td class="px-gutter-lg py-gutter-md font-mono text-mono-sm">₹7,000</td>
+                  <td class="px-gutter-lg py-gutter-md font-mono text-mono-sm">â‚¹7,000</td>
                   <td class="px-gutter-lg py-gutter-md"><span class="px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container text-light-primary font-label text-label-sm">Registration open</span></td>
                 </tr>
               </tbody>
@@ -289,7 +297,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div class="lg:col-span-2 flex flex-col gap-gutter-lg">
             <!-- 1. Basics -->
             <div class="p-gutter-lg rounded border border-light-outline-variant bg-light-surface-container-low flex flex-col gap-gutter-md">
-              <h3 class="font-headline text-title-md text-light-on-surface">1 · Basics</h3>
+              <h3 class="font-headline text-title-md text-light-on-surface">1 Â· Basics</h3>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
                 <div>
                   <label for="wiz-name" class="font-label text-label-md text-light-on-surface">Event name</label>
@@ -320,7 +328,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <!-- 2. Categories -->
             <div class="p-gutter-lg rounded border border-light-outline-variant bg-light-surface-container-low flex flex-col gap-gutter-md">
               <div class="flex items-center justify-between">
-                <h3 class="font-headline text-title-md text-light-on-surface">2 · Categories</h3>
+                <h3 class="font-headline text-title-md text-light-on-surface">2 Â· Categories</h3>
                 <button type="button" onclick="addWizardCategory()" class="font-label text-label-md text-light-primary hover:underline">+ Add category</button>
               </div>
               <div id="wiz-categories" class="flex flex-col gap-gutter-sm">
@@ -339,7 +347,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
             <!-- 3. Fees & Refund Policy -->
             <div class="p-gutter-lg rounded border border-light-outline-variant bg-light-surface-container-low flex flex-col gap-gutter-md">
-              <h3 class="font-headline text-title-md text-light-on-surface">3 · Fees and Refund Policy</h3>
+              <h3 class="font-headline text-title-md text-light-on-surface">3 Â· Fees and Refund Policy</h3>
               <div class="flex flex-col gap-gutter-sm">
                 <label class="inline-flex items-center gap-gutter-sm">
                   <input type="radio" name="fee-payer" value="player" checked class="text-light-primary">
@@ -361,10 +369,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <!-- 4 & 5. Ground Runtime Check + Pre-Publish Checklist -->
           <aside class="flex flex-col gap-gutter-md">
             <div class="p-gutter-lg rounded border border-light-outline-variant bg-light-surface-container-low flex flex-col gap-gutter-md">
-              <h3 class="font-headline text-title-md text-light-on-surface">4 · Ground &amp; Runtime Check</h3>
+              <h3 class="font-headline text-title-md text-light-on-surface">4 Â· Ground &amp; Runtime Check</h3>
               <div>
                 <label for="wiz-venue" class="font-label text-label-sm text-light-on-surface">Venue &amp; Courts</label>
-                <input id="wiz-venue" type="text" value="Smash Arena, Koramangala · Courts 1–4" class="mt-gutter-xs w-full rounded border-light-outline-variant bg-light-surface-container-lowest text-body-sm min-h-9">
+                <input id="wiz-venue" type="text" value="Smash Arena, Koramangala Â· Courts 1â€“4" class="mt-gutter-xs w-full rounded border-light-outline-variant bg-light-surface-container-lowest text-body-sm min-h-9">
               </div>
               <div>
                 <label for="wiz-hours" class="font-label text-label-sm text-light-on-surface">Booked Court-Hours</label>
@@ -376,12 +384,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </div>
 
             <div class="p-gutter-lg rounded border border-light-outline-variant bg-light-surface-container-low flex flex-col gap-gutter-sm">
-              <h3 class="font-headline text-title-md text-light-on-surface">5 · Pre-Publish Checks</h3>
+              <h3 class="font-headline text-title-md text-light-on-surface">5 Â· Pre-Publish Checks</h3>
               <ul class="flex flex-col gap-gutter-xs font-body text-body-sm text-light-on-surface-variant">
-                <li>✓ Host KYC verified</li>
-                <li>✓ Payout bank / UPI linked</li>
-                <li>✓ Ground slot &amp; runtime checked</li>
-                <li>✓ Refund policy configured</li>
+                <li>âœ“ Host KYC verified</li>
+                <li>âœ“ Payout bank / UPI linked</li>
+                <li>âœ“ Ground slot &amp; runtime checked</li>
+                <li>âœ“ Refund policy configured</li>
               </ul>
             </div>
           </aside>
@@ -425,8 +433,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <div id="bookings-list" class="flex flex-col gap-gutter-sm">
               <div class="p-gutter-md rounded border border-light-outline-variant flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
                 <div>
-                  <p class="font-label text-label-lg text-light-on-surface">Smash Arena · Courts 1–4</p>
-                  <p class="font-body text-body-sm text-light-on-surface-variant">19 Dec · 7:00 AM – 7:00 PM · ₹18,000</p>
+                  <p class="font-label text-label-lg text-light-on-surface">Smash Arena Â· Courts 1â€“4</p>
+                  <p class="font-body text-body-sm text-light-on-surface-variant">19 Dec Â· 7:00 AM â€“ 7:00 PM Â· â‚¹18,000</p>
                 </div>
                 <span class="self-start px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container text-light-primary font-label text-label-sm">Paid</span>
               </div>
@@ -464,7 +472,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <td class="px-gutter-lg py-gutter-md">Priya S. &amp; Kavya R.</td>
                 <td class="px-gutter-lg py-gutter-md">Koramangala Smash Open</td>
                 <td class="px-gutter-lg py-gutter-md">UPI</td>
-                <td class="px-gutter-lg py-gutter-md font-mono text-mono-sm">₹823.60</td>
+                <td class="px-gutter-lg py-gutter-md font-mono text-mono-sm">â‚¹823.60</td>
                 <td class="px-gutter-lg py-gutter-md"><span class="px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container text-light-primary font-label text-label-sm">Success</span></td>
                 <td class="px-gutter-lg py-gutter-md"><span class="font-label text-label-sm text-light-on-surface-variant">Demo row</span></td>
               </tr>
@@ -547,7 +555,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <!-- Shared Footer -->
     <footer class="border-t border-light-outline-variant bg-light-surface-container-low">
       <div class="max-w-7xl mx-auto px-page-margin py-gutter-lg flex flex-col sm:flex-row items-center justify-between gap-gutter-md">
-        <p class="font-body text-body-sm text-light-on-surface-variant">PLAYNATION India · Host Operations, Ground Bookings &amp; T+2 Payouts</p>
+        <p class="font-body text-body-sm text-light-on-surface-variant">PLAYNATION India Â· Host Operations, Ground Bookings &amp; T+2 Payouts</p>
         <div class="flex items-center gap-gutter-lg">
           <a href="/discover" class="font-label text-label-sm text-light-on-surface-variant hover:text-light-primary">Discover</a>
           <a href="/dashboard" class="font-label text-label-sm text-light-on-surface-variant hover:text-light-primary">Player Mode</a>
@@ -558,7 +566,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
   <script>
     function esc(s) { return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-    function inr(paise) { return '₹' + (Number(paise || 0) / 100).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 }); }
+    function inr(paise) { return 'â‚¹' + (Number(paise || 0) / 100).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 }); }
 
     function switchTab(tabId) {
       document.querySelectorAll('.host-panel').forEach(p => p.classList.add('hidden'));
@@ -680,7 +688,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <td class="px-gutter-lg py-gutter-md uppercase">${esc(t.provider)}</td>
             <td class="px-gutter-lg py-gutter-md font-mono text-mono-sm">${inr(t.amountPaise)}</td>
             <td class="px-gutter-lg py-gutter-md"><span class="px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container text-light-primary font-label text-label-sm">${esc(t.status)}</span></td>
-            <td class="px-gutter-lg py-gutter-md">${t.status === 'paid' ? `<button type="button" onclick="issueRefund('${esc(t.id)}')" class="font-label text-label-sm text-light-error hover:underline">Issue Refund</button>` : '—'}</td>
+            <td class="px-gutter-lg py-gutter-md">${t.status === 'paid' ? `<button type="button" onclick="issueRefund('${esc(t.id)}')" class="font-label text-label-sm text-light-error hover:underline">Issue Refund</button>` : 'â€”'}</td>
           </tr>
         `).join('');
       } catch {}
@@ -706,7 +714,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         const data = await res.json();
         document.getElementById('payouts-list').innerHTML = (data.items || []).map(p => `
           <div class="flex items-center justify-between py-gutter-sm border-b border-light-outline-variant last:border-0">
-            <div><span class="font-label text-label-md">${esc(p.eventName)}</span><span class="text-body-sm text-light-on-surface-variant ml-gutter-sm">Settles ${esc(p.scheduledFor)} · ${esc(p.destination)}</span></div>
+            <div><span class="font-label text-label-md">${esc(p.eventName)}</span><span class="text-body-sm text-light-on-surface-variant ml-gutter-sm">Settles ${esc(p.scheduledFor)} Â· ${esc(p.destination)}</span></div>
             <span class="font-mono text-mono-md text-light-primary">${inr(p.netPaise)} (${esc(p.status)})</span>
           </div>
         `).join('') || '<p class="text-body-sm text-light-on-surface-variant">No scheduled payouts yet.</p>';
@@ -714,33 +722,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     }
 
     async function loadHostDashboard() {
-      try {
-        const res = await fetch('/api/hosts/me/dashboard');
-        if (!res.ok) return;
-        const data = await res.json();
-        if (data.profile) {
-          document.getElementById('host-greeting').textContent = data.profile.organisationName;
-          document.getElementById('host-kyc-badge').textContent = `KYC ${data.profile.kycStatus} · ${data.profile.payoutBankName || 'UPI'} ${data.profile.payoutAccountLast4 ? '••' + data.profile.payoutAccountLast4 : ''}`;
-        }
-        if (data.summary) {
-          document.getElementById('kpi-collected').textContent = inr(data.summary.collectedPaise);
-          document.getElementById('kpi-pending').textContent = inr(data.summary.pendingPaise);
-          document.getElementById('kpi-events').textContent = String(data.summary.activeEventsCount);
-          document.getElementById('kpi-players').textContent = String(data.summary.registeredPlayersCount);
-          document.getElementById('kpi-payout').textContent = inr(data.summary.nextPayoutPaise);
-        }
-        if (data.bookings?.length) {
-          document.getElementById('bookings-list').innerHTML = data.bookings.map(b => `
-            <div class="p-gutter-md rounded border border-light-outline-variant flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
-              <div>
-                <p class="font-label text-label-lg">${esc(b.venueName)} · ${esc(b.courtsLabel)}</p>
-                <p class="font-body text-body-sm text-light-on-surface-variant">${esc(b.slotDate)} · ${esc(b.slotTimeRange)} · ${inr(b.pricePaise)}</p>
-              </div>
-              <span class="self-start px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container text-light-primary font-label text-label-sm">${esc(b.status)}</span>
-            </div>
-          `).join('');
-        }
-      } catch {}
+      // The Host Console uses its local sample data until a host dashboard API is added.
     }
 
     document.getElementById('booking-form').addEventListener('submit', async (e) => {
@@ -786,24 +768,35 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       loadHostDashboard();
     });
 
-    async function initHeaderAuth() {
+    async function initHostAccess() {
       const slot = document.getElementById('nav-auth-slot');
-      if (!slot) return;
+      const main = document.getElementById('host-console-main');
+      const gate = document.getElementById('host-auth-gate');
+      const message = document.getElementById('host-auth-message');
+      if (!slot || !main || !gate) return;
       try {
         const res = await fetch('/api/auth/me', { credentials: 'same-origin' });
         if (!res.ok) return;
         const data = await res.json();
         const user = data?.user;
         if (!user) return;
-        const firstName = esc((user.fullName || user.email || 'Host').split(' ')[0]);
-        slot.innerHTML = `
-          <a href="/dashboard" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm min-h-10 rounded border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container font-label text-label-md text-light-on-surface">${firstName}</a>
-        `;
+        const role = String(user.role || 'player').toLowerCase();
+        const firstName = esc((user.fullName || user.email || 'Player').split(' ')[0]);
+        slot.innerHTML = `<a href="/dashboard" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm min-h-10 rounded border border-light-outline-variant bg-light-surface-container-lowest font-label text-label-md text-light-on-surface">${firstName}</a>`;
+        if (role !== 'host' && role !== 'admin') {
+          message.textContent = 'This console is for host and admin accounts. You can continue in your player dashboard.';
+          gate.querySelector('a[href^="/login"]').remove();
+          gate.querySelector('a[href^="/signup"]').href = '/dashboard';
+          gate.querySelector('a[href^="/signup"]').textContent = 'Open Player Dashboard';
+          return;
+        }
+        main.dataset.access = 'granted';
+        gate.hidden = true;
+        loadHostDashboard();
       } catch {}
     }
 
-    initHeaderAuth();
-    loadHostDashboard();
+    initHostAccess();
   </script>
 
 

@@ -232,6 +232,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
       </div>
 
+      <p id="rankings-empty" class="hidden bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg text-center text-light-on-surface-variant" role="status">No players match these filters. Try changing your search or filters.</p>
+
     </main>
 
     <!-- Player Profile Card Modal -->
@@ -372,6 +374,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         return sortAsc ? String(va).localeCompare(String(vb)) : String(vb).localeCompare(String(va));
       });
 
+      document.getElementById('rankings-empty').classList.toggle('hidden', rows.length > 0);
       document.getElementById('rankings-body').innerHTML = rows.map(p => {
         const total = (p.wins || 0) + (p.losses || 0);
         const winPct = total ? Math.round((p.wins / total) * 100) : 0;

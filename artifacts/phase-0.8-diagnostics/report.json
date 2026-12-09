@@ -1,0 +1,416 @@
+[
+  {
+    "path": "/login",
+    "finalUrl": "http://localhost:3000/login",
+    "title": "Login | PlayNation",
+    "bodyText": "P\nPLAYNATION\nDiscover\nTournaments\nLive Scoring\nRankings\nDashboard\nLogin\nSign Up\nBook a Visit\nPLAYNATION SPORTS PLATFORM\nSign in to PlayNation\n\nAccess tournaments, live scores, rankings, and court bookings.\n\nPlayer\nHost\nEmail address\n\nPassword\nPassword reset ? Coming soon\nvisibility\n\nKeep me signed in for 30 days\nSIGN IN\n\nNew to PlayNation? Create an account\n\nRegister as a Host\n\nP\nPLAYNATION\n\nPickleball first. Every sport welcome.\n\nPLATFORM\nDiscover Tournaments\nLive Scoring\nRankings\nPlayer Dashboard\nCOMMUNITY\nFor Players\nRegister as a Host\nAll-in-One App\nPLAYNATION\nHome\nMy Profile\nLogin\nContact\n© 2026 PlayNation. All rights reserved.\nplay@playnation.com",
+    "formCount": 3,
+    "formExists": true,
+    "formStyle": {
+      "opacity": "1",
+      "visibility": "visible",
+      "display": "flex",
+      "height": "493.281px",
+      "transform": "none",
+      "color": "rgb(15, 47, 99)",
+      "background": "rgba(0, 0, 0, 0)"
+    },
+    "htmlClasses": "",
+    "bodyClasses": "bg-light-surface text-light-on-surface font-body antialiased baseline-auth",
+    "bodyStyle": {
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1"
+    },
+    "scripts": [
+      "https://cdn.tailwindcss.com/?plugins=forms,container-queries",
+      "inline",
+      "http://localhost:3000/playnation_all_in_one_app/components/playnation-shell.js",
+      "inline"
+    ],
+    "css": [
+      {
+        "href": "https://fonts.googleapis.com/css2?family=Lexend:wght@600;700&family=Instrument+Sans:wght@400;500;600;700&family=Red+Hat+Mono:wght@500;600;700&display=swap",
+        "rel": "stylesheet"
+      },
+      {
+        "href": "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block",
+        "rel": "stylesheet"
+      },
+      {
+        "href": "https://fonts.googleapis.com/css2?family=Onest:wght@400;500&display=swap",
+        "rel": "stylesheet"
+      },
+      {
+        "href": "http://localhost:3000/playnation_all_in_one_app/components/baseline.css",
+        "rel": "stylesheet"
+      }
+    ],
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ],
+    "failedRequests": [],
+    "badResponses": [
+      "401 http://localhost:3000/api/auth/me",
+      "401 http://localhost:3000/api/auth/me"
+    ]
+  },
+  {
+    "path": "/signup",
+    "finalUrl": "http://localhost:3000/signup",
+    "title": "Sign Up | PlayNation",
+    "bodyText": "P\nPLAYNATION\nDiscover\nTournaments\nLive Scoring\nRankings\nDashboard\nLogin\nSign Up\nBook a Visit\nPLAYNATION ACCOUNT\nCreate your PlayNation account\n\nJoin PlayNation to discover tournaments, follow live scores, track rankings, and find courts.\n\nI'm a Player\nI'm a Host or Organizer\nFull name\nPhone number (optional)\nEmail address\n\nPassword\nvisibility\n\nConfirm password\nvisibility\n\nUse at least 8 characters. Your account starts with Player access.\n\nI agree to the PlayNation Terms and Code of Conduct.\nCREATE ACCOUNT\n\nAlready have an account? Sign in\n\nAlready have an account? Register as a Host\n\nP\nPLAYNATION\n\nPickleball first. Every sport welcome.\n\nPLATFORM\nDiscover Tournaments\nLive Scoring\nRankings\nPlayer Dashboard\nCOMMUNITY\nFor Players\nRegister as a Host\nAll-in-One App\nPLAYNATION\nHome\nMy Profile\nLogin\nContact\n© 2026 PlayNation. All rights reserved.\nplay@playnation.com",
+    "formCount": 1,
+    "formExists": true,
+    "formStyle": {
+      "opacity": "1",
+      "visibility": "visible",
+      "display": "flex",
+      "height": "606.562px",
+      "transform": "none",
+      "color": "rgb(15, 47, 99)",
+      "background": "rgba(0, 0, 0, 0)"
+    },
+    "htmlClasses": "",
+    "bodyClasses": "bg-light-surface text-light-on-surface font-body antialiased baseline-auth",
+    "bodyStyle": {
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1"
+    },
+    "scripts": [
+      "https://cdn.tailwindcss.com/?plugins=forms,container-queries",
+      "inline",
+      "http://localhost:3000/playnation_all_in_one_app/components/playnation-shell.js",
+      "inline"
+    ],
+    "css": [
+      {
+        "href": "https://fonts.googleapis.com/css2?family=Lexend:wght@600;700&family=Instrument+Sans:wght@400;500;600;700&family=Red+Hat+Mono:wght@500;600;700&display=swap",
+        "rel": "stylesheet"
+      },
+      {
+        "href": "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block",
+        "rel": "stylesheet"
+      },
+      {
+        "href": "https://fonts.googleapis.com/css2?family=Onest:wght@400;500&display=swap",
+        "rel": "stylesheet"
+      },
+      {
+        "href": "http://localhost:3000/playnation_all_in_one_app/components/baseline.css",
+        "rel": "stylesheet"
+      }
+    ],
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ],
+    "failedRequests": [],
+    "badResponses": [
+      "401 http://localhost:3000/api/auth/me",
+      "401 http://localhost:3000/api/auth/me"
+    ]
+  },
+  {
+    "path": "/profile",
+    "finalUrl": "http://localhost:3000/profile",
+    "title": "My Profile | PlayNation",
+    "bodyText": "P\nPLAYNATION\nDiscover\nTournaments\nLive Scoring\nRankings\nDashboard\nLogin\nSign Up\nBook a Visit\n\nYOUR PLAYNATION ACCOUNT\n\nMy Profile\n\nKeep your contact details and organizer information up to date.\n\nSign in to view and update your profile.\n\nSign In\nCreate Account\nP\nPLAYNATION\n\nPickleball first. Every sport welcome.\n\nPLATFORM\nDiscover Tournaments\nLive Scoring\nRankings\nPlayer Dashboard\nCOMMUNITY\nFor Players\nRegister as a Host\nAll-in-One App\nPLAYNATION\nHome\nMy Profile\nLogin\nContact\n© 2026 PlayNation. All rights reserved.\nplay@playnation.com",
+    "formCount": 1,
+    "formExists": true,
+    "formStyle": {
+      "opacity": "1",
+      "visibility": "visible",
+      "display": "none",
+      "height": "auto",
+      "transform": "none",
+      "color": "rgb(15, 47, 99)",
+      "background": "rgba(0, 0, 0, 0)"
+    },
+    "htmlClasses": "",
+    "bodyClasses": "pn-account-page",
+    "bodyStyle": {
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1"
+    },
+    "scripts": [
+      "http://localhost:3000/playnation_all_in_one_app/components/playnation-shell.js",
+      "inline"
+    ],
+    "css": [
+      {
+        "href": "https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap",
+        "rel": "stylesheet"
+      },
+      {
+        "href": "http://localhost:3000/playnation_all_in_one_app/components/baseline.css",
+        "rel": "stylesheet"
+      }
+    ],
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ],
+    "failedRequests": [],
+    "badResponses": [
+      "401 http://localhost:3000/api/auth/profile",
+      "401 http://localhost:3000/api/auth/me"
+    ]
+  },
+  {
+    "path": "/host/register",
+    "finalUrl": "http://localhost:3000/host/register",
+    "title": "Register as a Host | PlayNation",
+    "bodyText": "P\nPLAYNATION\nDiscover\nTournaments\nLive Scoring\nRankings\nDashboard\nLogin\nSign Up\nBook a Visit\n\nONE ACCOUNT, TWO WAYS TO PLAY\n\nBecome a host\n\nUpgrade this account to organize tournaments and sports events. Your player profile stays with the same account.\n\nSign in to the player account you want to upgrade.\n\nSign In\nCreate a Host Account\nP\nPLAYNATION\n\nPickleball first. Every sport welcome.\n\nPLATFORM\nDiscover Tournaments\nLive Scoring\nRankings\nPlayer Dashboard\nCOMMUNITY\nFor Players\nRegister as a Host\nAll-in-One App\nPLAYNATION\nHome\nMy Profile\nLogin\nContact\n© 2026 PlayNation. All rights reserved.\nplay@playnation.com",
+    "formCount": 1,
+    "formExists": true,
+    "formStyle": {
+      "opacity": "1",
+      "visibility": "visible",
+      "display": "none",
+      "height": "auto",
+      "transform": "none",
+      "color": "rgb(15, 47, 99)",
+      "background": "rgba(0, 0, 0, 0)"
+    },
+    "htmlClasses": "",
+    "bodyClasses": "pn-account-page",
+    "bodyStyle": {
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1"
+    },
+    "scripts": [
+      "http://localhost:3000/playnation_all_in_one_app/components/playnation-shell.js",
+      "inline"
+    ],
+    "css": [
+      {
+        "href": "https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap",
+        "rel": "stylesheet"
+      },
+      {
+        "href": "http://localhost:3000/playnation_all_in_one_app/components/baseline.css",
+        "rel": "stylesheet"
+      }
+    ],
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ],
+    "failedRequests": [],
+    "badResponses": [
+      "401 http://localhost:3000/api/auth/me",
+      "401 http://localhost:3000/api/auth/me"
+    ]
+  },
+  {
+    "path": "/playnation_sign_in/code.html",
+    "finalUrl": "http://localhost:3000/login",
+    "title": "Login | PlayNation",
+    "bodyText": "P\nPLAYNATION\nDiscover\nTournaments\nLive Scoring\nRankings\nDashboard\nLogin\nSign Up\nBook a Visit\nPLAYNATION SPORTS PLATFORM\nSign in to PlayNation\n\nAccess tournaments, live scores, rankings, and court bookings.\n\nPlayer\nHost\nEmail address\n\nPassword\nPassword reset ? Coming soon\nvisibility\n\nKeep me signed in for 30 days\nSIGN IN\n\nNew to PlayNation? Create an account\n\nRegister as a Host\n\nP\nPLAYNATION\n\nPickleball first. Every sport welcome.\n\nPLATFORM\nDiscover Tournaments\nLive Scoring\nRankings\nPlayer Dashboard\nCOMMUNITY\nFor Players\nRegister as a Host\nAll-in-One App\nPLAYNATION\nHome\nMy Profile\nLogin\nContact\n© 2026 PlayNation. All rights reserved.\nplay@playnation.com",
+    "formCount": 3,
+    "formExists": true,
+    "formStyle": {
+      "opacity": "1",
+      "visibility": "visible",
+      "display": "flex",
+      "height": "493.281px",
+      "transform": "none",
+      "color": "rgb(15, 47, 99)",
+      "background": "rgba(0, 0, 0, 0)"
+    },
+    "htmlClasses": "",
+    "bodyClasses": "bg-light-surface text-light-on-surface font-body antialiased baseline-auth",
+    "bodyStyle": {
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1"
+    },
+    "scripts": [
+      "https://cdn.tailwindcss.com/?plugins=forms,container-queries",
+      "inline",
+      "http://localhost:3000/playnation_all_in_one_app/components/playnation-shell.js",
+      "inline"
+    ],
+    "css": [
+      {
+        "href": "https://fonts.googleapis.com/css2?family=Lexend:wght@600;700&family=Instrument+Sans:wght@400;500;600;700&family=Red+Hat+Mono:wght@500;600;700&display=swap",
+        "rel": "stylesheet"
+      },
+      {
+        "href": "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block",
+        "rel": "stylesheet"
+      },
+      {
+        "href": "https://fonts.googleapis.com/css2?family=Onest:wght@400;500&display=swap",
+        "rel": "stylesheet"
+      },
+      {
+        "href": "http://localhost:3000/playnation_all_in_one_app/components/baseline.css",
+        "rel": "stylesheet"
+      }
+    ],
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ],
+    "failedRequests": [],
+    "badResponses": [
+      "401 http://localhost:3000/api/auth/me",
+      "401 http://localhost:3000/api/auth/me"
+    ]
+  },
+  {
+    "path": "/playnation_create_account/code.html",
+    "finalUrl": "http://localhost:3000/signup",
+    "title": "Sign Up | PlayNation",
+    "bodyText": "P\nPLAYNATION\nDiscover\nTournaments\nLive Scoring\nRankings\nDashboard\nLogin\nSign Up\nBook a Visit\nPLAYNATION ACCOUNT\nCreate your PlayNation account\n\nJoin PlayNation to discover tournaments, follow live scores, track rankings, and find courts.\n\nI'm a Player\nI'm a Host or Organizer\nFull name\nPhone number (optional)\nEmail address\n\nPassword\nvisibility\n\nConfirm password\nvisibility\n\nUse at least 8 characters. Your account starts with Player access.\n\nI agree to the PlayNation Terms and Code of Conduct.\nCREATE ACCOUNT\n\nAlready have an account? Sign in\n\nAlready have an account? Register as a Host\n\nP\nPLAYNATION\n\nPickleball first. Every sport welcome.\n\nPLATFORM\nDiscover Tournaments\nLive Scoring\nRankings\nPlayer Dashboard\nCOMMUNITY\nFor Players\nRegister as a Host\nAll-in-One App\nPLAYNATION\nHome\nMy Profile\nLogin\nContact\n© 2026 PlayNation. All rights reserved.\nplay@playnation.com",
+    "formCount": 1,
+    "formExists": true,
+    "formStyle": {
+      "opacity": "1",
+      "visibility": "visible",
+      "display": "flex",
+      "height": "606.562px",
+      "transform": "none",
+      "color": "rgb(15, 47, 99)",
+      "background": "rgba(0, 0, 0, 0)"
+    },
+    "htmlClasses": "",
+    "bodyClasses": "bg-light-surface text-light-on-surface font-body antialiased baseline-auth",
+    "bodyStyle": {
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1"
+    },
+    "scripts": [
+      "https://cdn.tailwindcss.com/?plugins=forms,container-queries",
+      "inline",
+      "http://localhost:3000/playnation_all_in_one_app/components/playnation-shell.js",
+      "inline"
+    ],
+    "css": [
+      {
+        "href": "https://fonts.googleapis.com/css2?family=Lexend:wght@600;700&family=Instrument+Sans:wght@400;500;600;700&family=Red+Hat+Mono:wght@500;600;700&display=swap",
+        "rel": "stylesheet"
+      },
+      {
+        "href": "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block",
+        "rel": "stylesheet"
+      },
+      {
+        "href": "https://fonts.googleapis.com/css2?family=Onest:wght@400;500&display=swap",
+        "rel": "stylesheet"
+      },
+      {
+        "href": "http://localhost:3000/playnation_all_in_one_app/components/baseline.css",
+        "rel": "stylesheet"
+      }
+    ],
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ],
+    "failedRequests": [],
+    "badResponses": [
+      "401 http://localhost:3000/api/auth/me",
+      "401 http://localhost:3000/api/auth/me"
+    ]
+  },
+  {
+    "path": "/playnation_profile/code.html",
+    "finalUrl": "http://localhost:3000/playnation_profile/code.html",
+    "title": "Page Not Found | PlayNation",
+    "bodyText": "P\nPLAYNATION\nDiscover\nTournaments\nLive Scoring\nRankings\nDashboard\nLogin\nSign Up\nBook a Visit\n\n404 · OUT OF BOUNDS\n\nThat page isn’t in play.\n\nThe address may have changed. Find your next tournament or head back to PlayNation.\n\nDiscover tournaments\nGo home\nP\nPLAYNATION\n\nPickleball first. Every sport welcome.\n\nPLATFORM\nDiscover Tournaments\nLive Scoring\nRankings\nPlayer Dashboard\nCOMMUNITY\nFor Players\nRegister as a Host\nAll-in-One App\nPLAYNATION\nHome\nMy Profile\nLogin\nContact\n© 2026 PlayNation. All rights reserved.\nplay@playnation.com",
+    "formCount": 0,
+    "formExists": false,
+    "formStyle": {
+      "opacity": "1",
+      "visibility": "visible",
+      "display": "grid",
+      "height": "550px",
+      "transform": "none",
+      "color": "rgb(15, 47, 99)",
+      "background": "rgba(0, 0, 0, 0)"
+    },
+    "htmlClasses": "",
+    "bodyClasses": "pn-not-found-page",
+    "bodyStyle": {
+      "display": "flex",
+      "visibility": "visible",
+      "opacity": "1"
+    },
+    "scripts": [
+      "http://localhost:3000/playnation_all_in_one_app/components/playnation-shell.js"
+    ],
+    "css": [
+      {
+        "href": "https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap",
+        "rel": "stylesheet"
+      },
+      {
+        "href": "http://localhost:3000/playnation_all_in_one_app/components/baseline.css",
+        "rel": "stylesheet"
+      }
+    ],
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ],
+    "failedRequests": [],
+    "badResponses": [
+      "404 http://localhost:3000/playnation_profile/code.html",
+      "401 http://localhost:3000/api/auth/me"
+    ]
+  },
+  {
+    "path": "/playnation_host_registration/code.html",
+    "finalUrl": "http://localhost:3000/playnation_host_registration/code.html",
+    "title": "Page Not Found | PlayNation",
+    "bodyText": "P\nPLAYNATION\nDiscover\nTournaments\nLive Scoring\nRankings\nDashboard\nLogin\nSign Up\nBook a Visit\n\n404 · OUT OF BOUNDS\n\nThat page isn’t in play.\n\nThe address may have changed. Find your next tournament or head back to PlayNation.\n\nDiscover tournaments\nGo home\nP\nPLAYNATION\n\nPickleball first. Every sport welcome.\n\nPLATFORM\nDiscover Tournaments\nLive Scoring\nRankings\nPlayer Dashboard\nCOMMUNITY\nFor Players\nRegister as a Host\nAll-in-One App\nPLAYNATION\nHome\nMy Profile\nLogin\nContact\n© 2026 PlayNation. All rights reserved.\nplay@playnation.com",
+    "formCount": 0,
+    "formExists": false,
+    "formStyle": {
+      "opacity": "1",
+      "visibility": "visible",
+      "display": "grid",
+      "height": "550px",
+      "transform": "none",
+      "color": "rgb(15, 47, 99)",
+      "background": "rgba(0, 0, 0, 0)"
+    },
+    "htmlClasses": "",
+    "bodyClasses": "pn-not-found-page",
+    "bodyStyle": {
+      "display": "flex",
+      "visibility": "visible",
+      "opacity": "1"
+    },
+    "scripts": [
+      "http://localhost:3000/playnation_all_in_one_app/components/playnation-shell.js"
+    ],
+    "css": [
+      {
+        "href": "https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap",
+        "rel": "stylesheet"
+      },
+      {
+        "href": "http://localhost:3000/playnation_all_in_one_app/components/baseline.css",
+        "rel": "stylesheet"
+      }
+    ],
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ],
+    "failedRequests": [],
+    "badResponses": [
+      "404 http://localhost:3000/playnation_host_registration/code.html",
+      "401 http://localhost:3000/api/auth/me"
+    ]
+  }
+]
