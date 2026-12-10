@@ -6,6 +6,7 @@ const routes = [
   { label: 'Tournaments', href: '/tournaments/blr-pickleball-open', key: 'tournaments' },
   { label: 'Live Scoring', href: '/live', key: 'live' },
   { label: 'Rankings', href: '/rankings', key: 'rankings' },
+  { label: 'Courts', href: '/courts', key: 'courts' },
   { label: 'Dashboard', href: '/dashboard', key: 'dashboard' }
 ];
 
@@ -17,6 +18,7 @@ const pages = [
   ['/discover','Discover Tournaments','Find pickleball-first tournaments and events across sports.'],
   ['/live','Live Scoring','Follow live match scoring and results in the PlayNation demo.'],
   ['/rankings','Player Rankings','Explore player rankings in the PlayNation demo.'],
+  ['/courts','Ground & Court Booking','Browse demo venues and courts in your selected region.'],
   ['/dashboard','Player Dashboard','View your PlayNation player dashboard demo.'],
   ['/host','Host Console','Explore tournament and court management tools in the PlayNation demo.'],
   ['/profile','My Profile','Manage your PlayNation account and organizer details.'],
@@ -25,7 +27,7 @@ const pages = [
 
 function currentKey(path) {
   if (/^\/tournaments\/[^/]+\/?$/.test(path)) return 'tournaments';
-  return ({ '/':'home','/login':'login','/signup':'signup','/app':'app','/discover':'discover','/live':'live','/rankings':'rankings','/dashboard':'dashboard','/host':'host','/profile':'profile','/host/register':'host-register' })[path] || '';
+  return ({ '/':'home','/login':'login','/signup':'signup','/app':'app','/discover':'discover','/live':'live','/rankings':'rankings','/courts':'courts','/dashboard':'dashboard','/host':'host','/profile':'profile','/host/register':'host-register' })[path] || '';
 }
 
 function pageFor(path) {
@@ -59,6 +61,10 @@ function escapeHtml(value) {
 }
 
 function currentCountry(user) {
+  if (['/rankings','/courts'].includes(location.pathname)) {
+    const requested = new URLSearchParams(location.search).get('country');
+    if (['IN','US'].includes(requested)) return requested;
+  }
   try {
     const saved = localStorage.getItem('playnation-region');
     if (saved) return JSON.parse(saved).country || user?.country || detectCountry({ locale: navigator.language, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone });
@@ -137,7 +143,7 @@ function renderHeader(key, user) {
 function renderFooter(user) {
   const hostConsole = user && ['host','admin'].includes(user.role) ? [['Host Console','/host']] : [];
   const columns = [
-    ['Platform',[['Discover Tournaments','/discover'],['Live Scoring','/live'],['Rankings','/rankings'],['Player Dashboard','/dashboard']]],
+    ['Platform',[['Discover Tournaments','/discover'],['Live Scoring','/live'],['Rankings','/rankings'],['Ground & Court Booking','/courts'],['Player Dashboard','/dashboard']]],
     ['Community',[['For Players','/discover'],...hostConsole,['Register as a Host',user ? '/host/register' : '/signup?role=host'],['All-in-One App','/app']]],
     ['PlayNation',[['Home','/'],['My Profile','/profile'],['Login','/login'],['Contact','/#contact']]]
   ];
@@ -205,6 +211,14 @@ function installBehavior() {
     const profileMenuEl = document.getElementById('pn-profile-menu');
     const profileButton = document.querySelector('.pn-profile-toggle');
 
+    const hostGateLink = target.closest('a[data-pn-host-gate]');
+    if (hostGateLink && document.body.dataset.userRole === 'signed-out') {
+      event.preventDefault();
+      sessionStorage.setItem('pn-skip-loader','1');
+      location.assign('/login?next=%2Fhost');
+      return;
+    }
+
     if (menuToggle) {
       closeProfileMenu();
       const open = menuToggle.getAttribute('aria-expanded') !== 'true';
@@ -247,6 +261,7 @@ function installBehavior() {
     document.querySelectorAll('[data-pn-book]').forEach(bookLink => {
       if (target === bookLink || bookLink.contains(target)) {
         if (location.pathname === '/' && typeof window.playNationOpenContact === 'function') event.preventDefault();
+        else if (location.pathname !== '/') sessionStorage.setItem('pn-open-contact','1');
       }
     });
   });
@@ -269,6 +284,12 @@ function installBehavior() {
         select.reportValidity();
         select.setCustomValidity('');
       } else await refreshShell();
+    }
+    if (location.pathname === '/rankings') {
+      const next = new URL(location.href);
+      next.searchParams.set('country', country);
+      next.searchParams.delete('city');
+      location.assign(`${next.pathname}${next.search}${next.hash}`);
     }
   });
 
@@ -314,7 +335,7 @@ async function mountShell() {
   document.body.append(footer);
   document.body.dataset.userRole = user?.role || 'signed-out';
   document.body.dataset.userMode = activeMode(user);
-  if (['app','discover','tournaments','live','rankings','dashboard','host'].includes(key)) {
+  if (['app','discover','tournaments','live','rankings','courts','dashboard','host'].includes(key)) {
     const main = document.querySelector('main');
     if (main) {
       const banner = document.createElement('p');

@@ -427,6 +427,7 @@ export function createApplication(options = {}) {
     ['/','/playnation_all_in_one_app/code.html'], ['/login','/playnation_sign_in/code.html'], ['/signup','/playnation_create_account/code.html'],
     ['/app','/playnation_all_in_one_app/code.html'], ['/discover','/playnation_discover_tournaments/code.html'], ['/live','/playnation_live_match_centre/code.html'],
     ['/rankings','/playnation_player_rankings/code.html'], ['/dashboard','/playnation_dashboard_host/code.html'], ['/host','/playnation_host_management_console/code.html'],
+    ['/courts','/playnation_courts/code.html'],
     ['/profile','/playnation_profile/code.html'], ['/host/register','/playnation_host_registration/code.html']
   ]);
   const legacyPageRoutes = new Map([

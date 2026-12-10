@@ -784,10 +784,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         const firstName = esc((user.fullName || user.email || 'Player').split(' ')[0]);
         slot.innerHTML = `<a href="/dashboard" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm min-h-10 rounded border border-light-outline-variant bg-light-surface-container-lowest font-label text-label-md text-light-on-surface">${firstName}</a>`;
         if (role !== 'host' && role !== 'admin') {
-          message.textContent = 'This console is for host and admin accounts. You can continue in your player dashboard.';
+          message.textContent = 'Become a host to create tournaments and manage courts. Your player account and saved details stay the same.';
           gate.querySelector('a[href^="/login"]').remove();
-          gate.querySelector('a[href^="/signup"]').href = '/dashboard';
-          gate.querySelector('a[href^="/signup"]').textContent = 'Open Player Dashboard';
+          const hostRegistrationLink = gate.querySelector('a[href^="/host/register"], a[href^="/signup"]');
+          hostRegistrationLink.href = '/host/register';
+          hostRegistrationLink.textContent = 'Become a host';
           return;
         }
         main.dataset.access = 'granted';

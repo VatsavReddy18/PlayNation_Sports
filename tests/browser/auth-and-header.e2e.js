@@ -157,6 +157,9 @@ test('player upgrades the same account through the host registration page', asyn
   await page.locator('#signup-terms').check();
   await page.locator('#signup-submit').click();
   await page.waitForURL('**/discover');
+  await page.goto('/host');
+  await expect(page.getByText(/become a host to create tournaments/i)).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Become a host' })).toHaveAttribute('href','/host/register');
   await page.goto('/host/register');
   await expect(page.locator('#host-register-form')).toBeVisible();
   await page.locator('#host-organisation').fill('Upgrade Sports');

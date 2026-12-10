@@ -7,9 +7,9 @@ export const siteContent = {
     tagline: ['Pickleball First,', 'Every Sport Welcome'],
     navigation: [['Platform Features', '#programs'], ['Find a Place to Play', '#facilities']],
     cards: [
-      { brand: 'PlayNation', title: 'Run Your Tournament', cta: 'Explore features', href: '#programs' },
-      { brand: 'PlayNation Live', title: 'Score Every Point', cta: 'See live scoring', href: '#programs' },
-      { brand: 'PlayNation Courts', title: 'Find Your Next Game', cta: 'Explore booking', href: '#facilities' }
+      { brand: 'PlayNation', title: 'Run Your Tournament', cta: 'Explore features', href: '/host', hostGate: true },
+      { brand: 'PlayNation Live', title: 'Score Every Point', cta: 'See live scoring', href: '/live' },
+      { brand: 'PlayNation Courts', title: 'Find Your Next Game', cta: 'Explore booking', href: '/courts' }
     ]
   },
   trust: {
@@ -18,23 +18,23 @@ export const siteContent = {
     badge: '4',
     badgeLabel: 'Core tools for your sports community',
     items: [
-      { words: ['Tournament', 'Hosts', 'Stay', 'In Control'], name: 'Tournament Management', role: 'For organizers' },
-      { words: ['Every', 'Point', 'Live', 'Together'], name: 'Live Scoring', role: 'For players and fans' },
-      { words: ['A Clear', 'Path', 'To Your', 'Next Level'], name: 'Rankings & Leaderboards', role: 'For every competitor' }
+      { words: ['Tournament', 'Hosts', 'Stay', 'In Control'], name: 'Tournament Management', role: 'For organizers', href: '/host', hostGate: true },
+      { words: ['A Clear', 'Path', 'To Your', 'Next Level'], name: 'Rankings & Leaderboards', role: 'For every competitor', href: '/rankings' },
+      { words: ['Find', 'Your Next', 'Court', 'And Game'], name: 'Court Booking', role: 'For local players', href: '/courts' }
     ],
     note: 'One home for every match',
     description: 'Bring players, hosts, and fans together with tools for tournaments, scores, rankings, and court time.'
   },
   featuresSection: { eyebrow: 'The PlayNation platform', title: ['Everything', 'in play'] },
   features: [
-    ['01', 'Tournament Management', 'Create events, organize divisions, and keep every participant up to date.', 'tournaments'],
-    ['02', 'Live Scoring', 'Follow match progress and results as the action unfolds.', 'scoring'],
-    ['03', 'Rankings & Leaderboards', 'Track performance and see how players rise across the community.', 'rankings'],
-    ['04', 'Ground & Court Booking', 'Find a place to play and keep court plans in one place.', 'booking']
+    ['01', 'Tournament Management', 'Create events, organize divisions, and keep every participant up to date.', '/host', true],
+    ['02', 'Live Scoring', 'Follow match progress and results as the action unfolds.', '/live'],
+    ['03', 'Rankings & Leaderboards', 'Track performance and see how players rise across the community.', '/rankings'],
+    ['04', 'Ground & Court Booking', 'Find a place to play and keep court plans in one place.', '/courts']
   ],
   places: [
-    { image: '1.webp', name: 'Tournament HQ', description: 'Keep event details, divisions, and player updates together.', alt: 'Athlete playing on an outdoor court', tone: 'clay' },
-    { image: '4.webp', name: 'Court Booking', description: 'Help players discover places and plan their next game.', alt: 'Athlete playing on a blue hard court', tone: 'blue' }
+    { image: '1.webp', name: 'Tournament HQ', description: 'Keep event details, divisions, and player updates together.', alt: 'Athlete playing on an outdoor court', tone: 'clay', href: '/host', hostGate: true },
+    { image: '4.webp', name: 'Court Booking', description: 'Help players discover places and plan their next game.', alt: 'Athlete playing on a blue hard court', tone: 'blue', href: '/courts' }
   ],
   placesSection: { title: ['More Than', 'A Place', 'To Play'], description: 'From tournament operations to court discovery, PlayNation brings the tools for your next game into one place.' },
   statsSection: { eyebrow: 'One platform, more ways to play', title: ['Made for', 'match day'] },
@@ -55,9 +55,9 @@ export const siteContent = {
     phone: '',
     location: 'Online sports community',
     columns: [
-      ['Platform', [['Tournament Management', '#programs'], ['Live Scoring', '#programs'], ['Rankings', '#programs'], ['Court Booking', '#facilities']]],
-      ['Community', [['Players', '#testimonials'], ['Hosts', '#trust'], ['Sports', '#facilities'], ['Get started', '#contact']]],
-      ['Company', [['About', '#trust'], ['Features', '#programs'], ['Contact', '#contact'], ['Help', '#contact']]]
+      ['Platform', [['Tournament Management', '/host'], ['Live Scoring', '/live'], ['Rankings', '/rankings'], ['Court Booking', '/courts']]],
+      ['Community', [['Players', '/discover'], ['Hosts', '/host/register'], ['Sports', '/app'], ['Get started', '/signup']]],
+      ['Company', [['About', '/'], ['Features', '/app'], ['Contact', '/#contact'], ['Help', '/#contact']]]
     ]
   }
 };

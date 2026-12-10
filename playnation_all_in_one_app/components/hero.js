@@ -6,7 +6,7 @@ const collections = siteContent.hero.cards.map((slide, index) => ({ ...slide, im
 
 function collectionCard(index) {
   const slide = collections[index];
-  return `<article class="collection-card" aria-live="polite"><img src="${ASSET_BASE}/${slide.image}" alt="${slide.alt}" loading="lazy"><div><p>${slide.brand}</p><h2>${slide.title}</h2><a href="${slide.href}">${slide.cta} ${String.fromCharCode(8594)}</a></div></article>`;
+  return `<article class="collection-card" aria-live="polite"><img src="${ASSET_BASE}/${slide.image}" alt="${slide.alt}" loading="lazy"><div><p>${slide.brand}</p><h2>${slide.title}</h2><a href="${slide.href}"${slide.hostGate ? ' data-pn-host-gate' : ''}>${slide.cta} ${String.fromCharCode(8594)}</a></div></article>`;
 }
 
 export function renderHero() {
@@ -55,7 +55,7 @@ export function initHero() {
     active = index;
     const slide = collections[index];
     const outgoing = card.firstElementChild;
-    const incoming = `<article class="collection-card collection-card--in" aria-live="polite"><img src="${ASSET_BASE}/${slide.image}" alt="${slide.alt}" loading="lazy"><div><p>${slide.brand}</p><h2>${slide.title}</h2><a href="${slide.href}">${slide.cta} ${String.fromCharCode(8594)}</a></div></article>`;
+    const incoming = `<article class="collection-card collection-card--in" aria-live="polite"><img src="${ASSET_BASE}/${slide.image}" alt="${slide.alt}" loading="lazy"><div><p>${slide.brand}</p><h2>${slide.title}</h2><a href="${slide.href}"${slide.hostGate ? ' data-pn-host-gate' : ''}>${slide.cta} ${String.fromCharCode(8594)}</a></div></article>`;
     if (outgoing) {
       outgoing.classList.remove('collection-card--in');
       outgoing.classList.add('collection-card--out');

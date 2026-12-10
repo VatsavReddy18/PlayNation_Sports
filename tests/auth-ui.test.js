@@ -95,13 +95,24 @@ describe('PlayNation authentication pages and flow', () => {
     for (const route of routes) expect((await request(app.server).get(route)).status).toBe(200);
   });
 
-  test('rankings page provides an accessible empty-filter state and responsive header breakpoint', async () => {
+  test('rankings route uses the shared shell and accessible demo page', async () => {
     const response = await request(app.server).get('/rankings');
     const css = await readFile(join(projectRoot, 'playnation_all_in_one_app/components/baseline.css'), 'utf8');
+    const shell = await request(app.server).get('/playnation_all_in_one_app/components/playnation-shell.js');
+    const pageScript = await request(app.server).get('/playnation_all_in_one_app/components/rankings-page.js');
     expect(response.status).toBe(200);
-    expect(response.text).toContain('id="rankings-empty"');
+    expect(response.text).toContain('<title>Rankings | PlayNation</title>');
+    expect(response.text).toContain('<h1>Player Rankings</h1>');
+    expect(response.text).not.toMatch(/<header\b|<footer\b/i);
+    expect(response.text).toContain('src="/playnation_all_in_one_app/components/rankings-page.js"');
+    expect(shell.status).toBe(200);
+    expect(shell.text).toContain('renderHeader(key,user)');
+    expect(shell.text).toContain('renderFooter(user)');
+    expect(pageScript.status).toBe(200);
+    expect(pageScript.headers['content-type']).toMatch(/javascript/);
     expect(response.text).toContain('role="status"');
-    expect(response.text).toContain("classList.toggle('hidden', rows.length > 0)");
+    expect(response.text).toContain('id="rank-empty"');
+    expect(`${response.text}\n${pageScript.text}`).not.toMatch(/official|verified/i);
     expect(css).toContain('@media (max-width: 1023px)');
     expect(css).toContain('@media (min-width: 1024px)');
   });
