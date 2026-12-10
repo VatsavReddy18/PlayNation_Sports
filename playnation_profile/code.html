@@ -27,6 +27,10 @@
         <div class="pn-profile-role"><span>Account type</span><strong id="profile-role">Player</strong></div>
         <label>Full name<input id="profile-name" name="fullName" autocomplete="name" required minlength="2" maxlength="100"></label>
         <label>Email<input id="profile-email" type="email" autocomplete="email" readonly></label>
+        <section id="profile-email-verification" aria-live="polite" hidden>
+          <p id="profile-email-verification-copy"></p>
+          <button id="profile-send-verification" class="pn-button pn-button-outline" type="button">Send verification link</button>
+        </section>
         <label>Phone<input id="profile-phone" name="phone" type="tel" autocomplete="tel"></label>
         <label>Country<select id="profile-country" required></select></label>
         <label>State / region<select id="profile-state" required></select></label>
@@ -45,6 +49,13 @@
         </fieldset>
         <button class="pn-button pn-button-primary" type="submit">Save Profile</button>
         <a id="profile-become-host" class="pn-button pn-button-outline" href="/host/register" hidden>Become a host</a>
+        <section class="pn-profile-security" aria-labelledby="profile-security-title">
+          <h2 id="profile-security-title">Sign-in methods</h2>
+          <p>Link methods only after you can verify ownership. Keep at least one method linked.</p>
+          <ul id="profile-auth-accounts" aria-live="polite"></ul>
+          <label id="profile-unlink-password-wrap" hidden>Current password to remove email sign-in<input id="profile-unlink-password" type="password" autocomplete="current-password"></label>
+          <a class="pn-button pn-button-outline" href="/phone?mode=link">Link a phone number</a>
+        </section>
       </form>
     </section>
   </main>
@@ -75,6 +86,12 @@
         document.getElementById('profile-phone').value = user.phone || '';
         window.profileRegionFields?.setValue({ country: user.country, state: user.state, city: user.city });
         document.getElementById('profile-role').textContent = user.role === 'host' ? 'Host' : user.role === 'admin' ? 'Admin' : 'Player';
+        const emailVerification = document.getElementById('profile-email-verification');
+        emailVerification.hidden = !user.email || Boolean(user.emailVerified);
+        document.getElementById('profile-email-verification-copy').textContent = user.email
+          ? (user.emailVerified ? 'Email verified.' : 'Verify your email to secure recovery and administrator access.')
+          : 'Add a verified email from a sign-in provider to enable email recovery.';
+        await loadAuthAccounts();
         const isHost = user.role === 'host';
         document.getElementById('profile-host-fields').hidden = !isHost;
         document.getElementById('profile-become-host').hidden = user.role !== 'player';
@@ -90,6 +107,55 @@
         setProfileMessage(error instanceof TypeError ? 'Server unreachable. Check your connection and try again.' : error.message, 'error');
       }
     }
+    async function loadAuthAccounts() {
+      const list = document.getElementById('profile-auth-accounts');
+      list.replaceChildren();
+      try {
+        const response = await fetch('/api/auth/accounts', { credentials: 'same-origin', headers: { Accept: 'application/json' } });
+        const data = await response.json();
+        if (!response.ok) throw new Error(profileError(data));
+        const accounts = data.accounts || [];
+        for (const account of accounts) {
+          const item = document.createElement('li');
+          const label = document.createElement('span');
+          label.textContent = `${account.provider}${account.email ? ` · ${account.email}` : ''}${account.emailVerified ? ' · verified' : ''}`;
+          const remove = document.createElement('button');
+          remove.type = 'button'; remove.dataset.unlinkProvider = account.provider; remove.textContent = 'Remove';
+          remove.disabled = accounts.length <= 1;
+          item.append(label, remove); list.append(item);
+        }
+      } catch (error) { setProfileMessage(error instanceof TypeError ? 'Server unreachable. Check your connection and try again.' : error.message, 'error'); }
+    }
+    document.getElementById('profile-auth-accounts').addEventListener('click', async event => {
+      const button = event.target.closest('button[data-unlink-provider]');
+      if (!button) return;
+      button.disabled = true;
+      try {
+        const payload = { provider: button.dataset.unlinkProvider };
+        const passwordWrap = document.getElementById('profile-unlink-password-wrap');
+        if (payload.provider === 'email') {
+          passwordWrap.hidden = false;
+          payload.currentPassword = document.getElementById('profile-unlink-password').value;
+          if (!payload.currentPassword) { setProfileMessage('Enter your current password to remove email sign-in.', 'error'); button.disabled = false; return; }
+        }
+        const response = await fetch('/api/auth/accounts/unlink', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(payload) });
+        const data = await response.json();
+        if (!response.ok) throw new Error(profileError(data));
+        document.getElementById('profile-unlink-password').value = '';
+        setProfileMessage(data.message, 'success');
+        await loadAuthAccounts();
+      } catch (error) { setProfileMessage(error instanceof TypeError ? 'Server unreachable. Check your connection and try again.' : error.message, 'error'); button.disabled = false; }
+    });
+    document.getElementById('profile-send-verification').addEventListener('click', async event => {
+      const button = event.currentTarget; button.disabled = true; button.textContent = 'Sending…';
+      try {
+        const response = await fetch('/api/auth/email/send-verification', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: '{}' });
+        const data = await response.json();
+        if (!response.ok) throw new Error(profileError(data));
+        setProfileMessage(data.message, 'success');
+      } catch (error) { setProfileMessage(error instanceof TypeError ? 'Server unreachable. Check your connection and try again.' : error.message, 'error'); }
+      finally { button.disabled = false; button.textContent = 'Send verification link'; }
+    });
     document.getElementById('profile-organisation-type').addEventListener('change', event => {
       const individual = event.target.value === 'individual';
       document.getElementById('profile-organisation-wrap').hidden = individual;

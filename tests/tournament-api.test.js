@@ -286,7 +286,7 @@ describe('Phase 1A migration compatibility', () => {
     await rm(directory, { recursive: true, force: true });
   });
 
-  test('adds migration 003 without changing an existing user or breaking login/profile', async () => {
+  test('applies auth migration 004 without changing an existing user or breaking login/profile', async () => {
     const dbPath = join(directory, 'legacy.sqlite');
     const legacy = new DatabaseSync(dbPath);
     legacy.exec(`CREATE TABLE users (
@@ -302,7 +302,9 @@ describe('Phase 1A migration compatibility', () => {
 
     app = createApplication({ dbPath });
     const versions = app.db.prepare('SELECT version FROM migration_history ORDER BY version').all().map(row => row.version);
-    expect(versions).toEqual([1, 2, 3]);
+    expect(versions).toEqual([1, 2, 3, 4, 5]);
+    expect(app.db.prepare('SELECT filename, length(checksum) AS checksumLength FROM migration_history WHERE version = 4').get()).toEqual({ filename: '004_auth_accounts.sql', checksumLength: 64 });
+    expect(app.db.prepare('SELECT filename, length(checksum) AS checksumLength FROM migration_history WHERE version = 5').get()).toEqual({ filename: '005_live_matches.sql', checksumLength: 64 });
     expect(app.db.prepare('SELECT COUNT(*) AS count FROM users').get().count).toBe(1);
     const client = request.agent(app.server);
     const login = await client.post('/api/auth/login').send({ email: 'existing@example.test', password: 'correct-horse-8' });

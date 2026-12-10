@@ -123,6 +123,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
 <meta name="description" content="Follow live match scores and completed results in the PlayNation demo.">
 <link rel="stylesheet" href="/playnation_all_in_one_app/components/baseline.css">
+<link rel="stylesheet" href="/playnation_all_in_one_app/components/live-scores.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script type="module" src="/playnation_all_in_one_app/components/playnation-shell.js"></script>
 </head>
@@ -172,19 +173,20 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <!-- Main Live Match Centre -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-page-margin py-gutter-xl flex flex-col gap-gutter-xl">
 
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+      <div class="live-score-hero flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
         <div>
-          <h1 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">India Live Match Centre</h1>
-          <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Tap any court card below to score live points or save verified match results.</p>
+          <h1 id="live-title" class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">India Live Match Centre</h1>
+          <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Public scores refresh automatically. Authorized tournament hosts and scorekeepers can update the match.</p>
         </div>
-        <span class="inline-flex items-center gap-gutter-xs self-start px-gutter-md py-gutter-xs rounded-full bg-lime-accent text-on-lime-accent font-label text-label-md" data-design-text-token="label-md">
+        <div class="live-region-picker"><label for="live-country">Region</label><select id="live-country"><option value="IN">India</option><option value="US">United States</option></select></div>
+<span data-live-match-count class="inline-flex items-center gap-gutter-xs self-start px-gutter-md py-gutter-xs rounded-full bg-lime-accent text-on-lime-accent font-label text-label-md" data-design-text-token="label-md">
           <span class="w-2 h-2 rounded-full bg-on-lime-accent"></span>
-          4 INDIA COURTS IN PLAY
+          LIVE DEMO MATCHES
         </span>
       </div>
 
       <!-- Featured Interactive Scoreboard -->
-      <section class="bg-dark-surface text-dark-on-surface rounded-lg border border-dark-outline-variant p-gutter-xl flex flex-col gap-gutter-lg">
+      <section data-live-scoreboard class="bg-dark-surface text-dark-on-surface rounded-lg border border-dark-outline-variant p-gutter-xl flex flex-col gap-gutter-lg">
         <div class="flex flex-wrap items-center justify-between gap-gutter-md border-b border-dark-outline-variant pb-gutter-md">
           <div class="flex items-center gap-gutter-sm">
             <span id="sb-court-badge" class="px-gutter-sm py-gutter-xs rounded-full bg-lime-accent text-on-lime-accent font-label text-label-sm" data-design-text-token="label-sm">COURT 1 · LIVE</span>
@@ -192,11 +194,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
           <div class="flex items-center gap-gutter-sm">
             <span id="sb-set-label" class="font-mono text-mono-md text-lime-accent tabular-nums" data-design-text-token="mono-md">GAME 2 · TO 11</span>
-            <button type="button" onclick="resetCurrentSet()" class="px-gutter-sm py-gutter-xs rounded border border-dark-outline-variant text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-sm">Reset Set</button>
-            <button type="button" onclick="saveMatchResult()" class="px-gutter-md py-gutter-xs rounded bg-lime-accent text-on-lime-accent hover:bg-primary-90 font-label text-label-sm">Save Result</button>
+            <button id="live-finish-button" type="button" class="px-gutter-sm py-gutter-xs rounded border border-dark-outline-variant text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-sm" hidden>Finish Match</button>
+            <span id="live-read-only" class="font-label text-label-sm text-dark-on-surface-variant">Public live score</span>
           </div>
         </div>
 
+        <p id="live-score-error" class="live-score-error" role="alert" hidden></p>
         <div id="sb-saved-banner" class="hidden px-gutter-md py-gutter-sm rounded bg-dark-primary-container text-dark-on-primary-container font-body text-body-sm"></div>
 
         <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter-lg items-center">
@@ -208,9 +211,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <p id="sb-sets-a" class="font-mono text-mono-sm text-dark-on-surface-variant mt-gutter-xs tabular-nums" data-design-text-token="mono-sm">Sets: 1 (11–7)</p>
             </div>
             <div class="flex items-center gap-gutter-sm">
-              <button type="button" onclick="adjustScore(&#39;a&#39;, -1)" aria-label="Decrease Team A score" class="w-9 h-9 rounded border border-dark-outline-variant text-dark-on-surface hover:bg-dark-surface-container-high font-mono text-mono-md">-</button>
-              <span id="sb-score-a" class="w-14 text-center font-mono text-display-lg text-lime-accent tabular-nums">8</span>
-              <button type="button" onclick="adjustScore(&#39;a&#39;, 1)" aria-label="Increase Team A score" class="w-9 h-9 rounded bg-lime-accent text-on-lime-accent hover:bg-primary-90 font-mono text-mono-md">+</button>
+              <button type="button" hidden data-side="a" data-delta="-1" aria-label="Decrease Team A score" class="w-9 h-9 rounded border border-dark-outline-variant text-dark-on-surface hover:bg-dark-surface-container-high font-mono text-mono-md">-</button>
+              <span id="sb-score-a" class="w-14 text-center font-mono text-display-lg text-lime-accent tabular-nums">0</span><button type="button" hidden data-reset-side="a" class="live-reset-side">Reset A</button>
+              <button type="button" hidden data-side="a" data-delta="1" aria-label="Increase Team A score" class="w-9 h-9 rounded bg-lime-accent text-on-lime-accent hover:bg-primary-90 font-mono text-mono-md">+</button>
             </div>
           </div>
 
@@ -224,9 +227,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <p id="sb-sets-b" class="font-mono text-mono-sm text-dark-on-surface-variant mt-gutter-xs tabular-nums" data-design-text-token="mono-sm">Sets: 0 (7–11)</p>
             </div>
             <div class="flex items-center gap-gutter-sm">
-              <button type="button" onclick="adjustScore(&#39;b&#39;, -1)" aria-label="Decrease Team B score" class="w-9 h-9 rounded border border-dark-outline-variant text-dark-on-surface hover:bg-dark-surface-container-high font-mono text-mono-md">-</button>
-              <span id="sb-score-b" class="w-14 text-center font-mono text-display-lg text-dark-on-surface tabular-nums">6</span>
-              <button type="button" onclick="adjustScore(&#39;b&#39;, 1)" aria-label="Increase Team B score" class="w-9 h-9 rounded bg-dark-surface-container-high text-dark-on-surface hover:bg-dark-primary hover:text-dark-on-primary font-mono text-mono-md">+</button>
+              <button type="button" hidden data-side="b" data-delta="-1" aria-label="Decrease Team B score" class="w-9 h-9 rounded border border-dark-outline-variant text-dark-on-surface hover:bg-dark-surface-container-high font-mono text-mono-md">-</button>
+              <span id="sb-score-b" class="w-14 text-center font-mono text-display-lg text-dark-on-surface tabular-nums">0</span><button type="button" hidden data-reset-side="b" class="live-reset-side">Reset B</button>
+              <button type="button" hidden data-side="b" data-delta="1" aria-label="Increase Team B score" class="w-9 h-9 rounded bg-dark-surface-container-high text-dark-on-surface hover:bg-dark-primary hover:text-dark-on-primary font-mono text-mono-md">+</button>
             </div>
           </div>
         </div>
@@ -238,9 +241,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div id="courts-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter-lg items-stretch"></div>
       </section>
 
-      <!-- Verified Match Results -->
+      <!-- Recent demo match results -->
       <section class="flex flex-col gap-gutter-md">
-        <h2 class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">Verified India Match Results</h2>
+        <h2 class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">Recent Demo Results</h2>
         <div id="results-list" class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md"></div>
       </section>
 
@@ -249,10 +252,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <!-- Shared Footer -->
     <footer class="border-t border-light-outline-variant bg-light-surface-container-low mt-auto">
       <div class="max-w-7xl mx-auto px-page-margin py-gutter-lg flex flex-col sm:flex-row items-center justify-between gap-gutter-md">
-        <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">PLAYNATION India · Zero-Fee UPI Registration &amp; Live Scoring</p>
+        <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">PLAYNATION · Live Pickleball Scores</p>
         <div class="flex items-center gap-gutter-lg">
           <a href="/live" class="font-label text-label-md text-light-on-surface-variant hover:text-light-primary">Live Courts</a>
-          <a href="/rankings" class="font-label text-label-md text-light-on-surface-variant hover:text-light-primary">Official Rankings</a>
+          <a href="/rankings" class="font-label text-label-md text-light-on-surface-variant hover:text-light-primary">Demo Rankings</a>
           <a href="/dashboard" class="font-label text-label-md text-light-on-surface-variant hover:text-light-primary">Player &amp; Director Portal</a>
         </div>
       </div>
@@ -260,198 +263,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
   </div>
 
-  <script>
-    const STORAGE_KEY = 'playnation_india_state_v1';
-    const DEFAULT_COURTS = [
-      { id: 0, court: 'Court 1 · Bengaluru', event: 'Bengaluru Open Pickleball', division: "Men's Doubles 4.5 SF", teamA: 'Sharma / Nair', teamB: 'Verma / Kulkarni', scoreA: 8, scoreB: 6, setsA: 'Sets: 1 (11–7)', setsB: 'Sets: 0 (7–11)', gameLabel: 'GAME 2 · TO 11', status: 'LIVE' },
-      { id: 1, court: 'Court 2 · Bengaluru', event: 'Bengaluru Open Pickleball', division: "Women's Singles Open QF", teamA: 'Ananya Rao', teamB: 'Meera Krishnan', scoreA: 10, scoreB: 9, setsA: 'Sets: 1 (11–8)', setsB: 'Sets: 0 (8–11)', gameLabel: 'GAME 2 · MATCH POINT', status: 'LIVE' },
-      { id: 2, court: 'Table 4 · Pune', event: 'Pune Balewadi TT Open', division: 'Open Singles Final', teamA: 'Aditya Kulkarni', teamB: 'Sreeja Akula', scoreA: 7, scoreB: 9, setsA: 'Sets: 2', setsB: 'Sets: 2', gameLabel: 'SET 5 · TO 11', status: 'LIVE' },
-      { id: 3, court: 'Court 3 · Mumbai', event: 'Mumbai CCI Masters', division: 'Mixed Doubles 4.0', teamA: 'Kavya Menon / Iyer', teamB: 'Deshmukh / Joshi', scoreA: 5, scoreB: 4, setsA: 'Set 1: 11–9', setsB: 'Set 1: 9–11', gameLabel: 'GAME 2 · IN PLAY', status: 'LIVE' }
-    ];
-
-    let state = null;
-    try { state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); } catch (e) {}
-    if (!state) state = { profile: { name: 'Aarav Sharma' } };
-    if (!Array.isArray(state.courts) || !state.courts.length) state.courts = DEFAULT_COURTS;
-    if (!Array.isArray(state.results)) state.results = [
-      { id: 'res-1', court: 'Court 4 · Bengaluru', event: 'Bengaluru Open Pickleball', division: "Men's Doubles 4.5 QF", winner: 'Sharma / Nair', loser: 'Joshi / Bhat', score: '11–6, 11–8', verifiedAt: 'Today · 09:40 AM IST' }
-    ];
-
-    if (state.profile) {
-      const p = state.profile.name.split(' ');
-      document.getElementById('header-profile-name').textContent = `${p.length > 1 ? p[0] + ' ' + p[1][0] + '.' : p[0]} · UPI`;
-    }
-
-    function persistState() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-      if (location.protocol.startsWith('http')) {
-        fetch('/api/v1/platform', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(state) }).catch(() => {});
-      }
-    }
-
-    let activeCourtIdx = 0;
-
-    function renderScoreboard() {
-      const c = state.courts[activeCourtIdx];
-      document.getElementById('sb-court-badge').textContent = `${c.court.toUpperCase()} · ${c.status}`;
-      document.getElementById('sb-match-meta').textContent = `${c.event} · ${c.division}`;
-      document.getElementById('sb-set-label').textContent = c.gameLabel;
-      document.getElementById('sb-team-a').textContent = c.teamA;
-      document.getElementById('sb-team-b').textContent = c.teamB;
-      document.getElementById('sb-sets-a').textContent = c.setsA;
-      document.getElementById('sb-sets-b').textContent = c.setsB;
-      document.getElementById('sb-score-a').textContent = c.scoreA;
-      document.getElementById('sb-score-b').textContent = c.scoreB;
-      renderCourts();
-      renderResults();
-    }
-
-    function adjustScore(side, delta) {
-      const c = state.courts[activeCourtIdx];
-      if (side === 'a') c.scoreA = Math.max(0, c.scoreA + delta);
-      else c.scoreB = Math.max(0, c.scoreB + delta);
-      document.getElementById('sb-saved-banner').classList.add('hidden');
-      persistState();
-      renderScoreboard();
-    }
-
-    function resetCurrentSet() {
-      const c = state.courts[activeCourtIdx];
-      c.scoreA = 0;
-      c.scoreB = 0;
-      c.status = 'LIVE';
-      document.getElementById('sb-saved-banner').classList.add('hidden');
-      persistState();
-      renderScoreboard();
-    }
-
-    function saveMatchResult() {
-      const c = state.courts[activeCourtIdx];
-      c.status = 'FINAL';
-      const aWon = c.scoreA >= c.scoreB;
-      const winner = aWon ? c.teamA : c.teamB;
-      const loser = aWon ? c.teamB : c.teamA;
-      state.results.unshift({
-        id: `res-${Date.now()}`,
-        court: c.court,
-        event: c.event,
-        division: c.division,
-        winner,
-        loser,
-        score: `${c.scoreA}–${c.scoreB}`,
-        verifiedAt: 'Verified · IST'
-      });
-      if (Array.isArray(state.players)) {
-        state.players.forEach(p => {
-          const last = p.name.split(' ').pop();
-          if (winner.includes(p.name) || winner.includes(last)) { p.wins = (p.wins || 0) + 1; p.rating = Number((Number(p.rating) + 0.03).toFixed(2)); }
-          else if (loser.includes(p.name) || loser.includes(last)) { p.losses = (p.losses || 0) + 1; p.rating = Number(Math.max(2.0, Number(p.rating) - 0.02).toFixed(2)); }
-        });
-      }
-      persistState();
-      const banner = document.getElementById('sb-saved-banner');
-      banner.textContent = `Verified & saved: ${winner} wins ${c.court} (${c.scoreA}–${c.scoreB}). Official India Rankings updated.`;
-      banner.classList.remove('hidden');
-      renderScoreboard();
-    }
-
-    function selectCourt(idx) {
-      activeCourtIdx = idx;
-      document.getElementById('sb-saved-banner').classList.add('hidden');
-      renderScoreboard();
-    }
-
-    function renderCourts() {
-      const grid = document.getElementById('courts-grid');
-      grid.innerHTML = state.courts.map((c, idx) => {
-        const selected = idx === activeCourtIdx;
-        return `
-          <div role="button" tabindex="0" onclick="selectCourt(${idx})"
-               data-component-id="card-interactive-2"
-               data-component-type="card"
-               data-component-variant="interactive"
-               class="h-full bg-light-surface-container-lowest border ${selected ? 'border-light-primary ring-1 ring-light-primary' : 'border-light-outline-variant'} rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md hover:border-light-primary cursor-pointer transition-colors duration-state-change">
-            <header class="flex items-center justify-between gap-gutter-sm">
-              <span class="font-label text-label-md text-light-primary" data-design-text-token="label-md">${c.court}</span>
-              <span class="px-gutter-sm py-gutter-xs rounded-full ${c.status === 'FINAL' ? 'bg-light-secondary-container text-light-on-secondary-container' : 'bg-lime-accent text-on-lime-accent'} font-label text-label-sm" data-design-text-token="label-sm">${c.status}</span>
-            </header>
-            <div class="flex flex-col gap-gutter-xs">
-              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">${c.division}</p>
-              <div class="flex justify-between items-center font-body text-body-md font-semibold">
-                <span>${c.teamA}</span>
-                <span class="font-mono text-mono-md text-light-primary tabular-nums">${c.scoreA}</span>
-              </div>
-              <div class="flex justify-between items-center font-body text-body-md">
-                <span>${c.teamB}</span>
-                <span class="font-mono text-mono-md tabular-nums">${c.scoreB}</span>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function renderResults() {
-      document.getElementById('results-list').innerHTML = state.results.slice(0, 6).map(r => `
-        <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md flex items-center justify-between gap-gutter-md">
-          <div>
-            <p class="font-label text-label-sm text-light-primary">${r.event} · ${r.division}</p>
-            <p class="font-body text-body-md font-semibold text-light-on-surface">${r.winner} def. ${r.loser}</p>
-            <p class="font-body text-body-sm text-light-on-surface-variant">${r.court} · ${r.verifiedAt}</p>
-          </div>
-          <span class="font-mono text-mono-md text-light-primary tabular-nums shrink-0">${r.score}</span>
-        </article>
-      `).join('');
-    }
-
-    async function handleHeaderLogout() {
-      try { await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }); } catch {}
-      renderLoggedOutHeader();
-    }
-
-    function renderLoggedOutHeader() {
-      const slot = document.getElementById('nav-auth-slot');
-      if (!slot) return;
-      slot.innerHTML = `
-        <a href="/login" class="inline-flex items-center justify-center px-gutter-md py-gutter-sm min-h-[40px] rounded border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container text-light-on-surface font-label text-label-md transition-colors duration-state-change">Login</a>
-        <a href="/signup" class="inline-flex items-center justify-center px-gutter-md py-gutter-sm min-h-[40px] rounded bg-light-secondary-container text-light-primary hover:bg-light-primary hover:text-light-on-primary font-label text-label-md transition-colors duration-state-change">Sign Up</a>
-      `;
-    }
-
-    function renderLoggedInHeader(user) {
-      const slot = document.getElementById('nav-auth-slot');
-      if (!slot) return;
-      const safeName = String(user.fullName || user.email || 'Player').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-      slot.innerHTML = `
-        <div class="relative">
-          <button type="button" onclick="document.getElementById('user-menu-dropdown').classList.toggle('hidden')" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm min-h-[40px] rounded border border-light-outline-variant bg-light-surface-container-low hover:bg-light-surface-container text-light-on-surface font-label text-label-md transition-colors duration-state-change">
-            <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">account_circle</span>
-            <span>${safeName}</span>
-            <span class="material-symbols-outlined text-[16px] text-light-on-surface-variant" aria-hidden="true">expand_more</span>
-          </button>
-          <div id="user-menu-dropdown" class="hidden absolute right-0 mt-gutter-xs w-48 rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-lg py-gutter-xs z-40">
-            <a href="/dashboard#profile" class="block px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface hover:bg-light-surface-container">My Profile</a>
-            <a href="/dashboard" class="block px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface hover:bg-light-surface-container">My Dashboard</a>
-            <button type="button" onclick="handleHeaderLogout()" class="w-full text-left px-gutter-md py-gutter-sm font-body text-body-sm text-light-error hover:bg-light-surface-container border-t border-light-outline-variant">Logout</button>
-          </div>
-        </div>
-      `;
-    }
-
-    async function initHeaderAuth() {
-      if (!location.protocol.startsWith('http')) return;
-      try {
-        const res = await fetch('/api/auth/me', { credentials: 'same-origin' });
-        if (!res.ok) return;
-        const data = await res.json();
-        if (data && data.user) renderLoggedInHeader(data.user);
-        else renderLoggedOutHeader();
-      } catch {}
-    }
-
-    initHeaderAuth();
-    renderScoreboard();
-  </script>
+  <script type="module" src="/playnation_all_in_one_app/components/live-score-page.js"></script>
 
 
 </body></html>

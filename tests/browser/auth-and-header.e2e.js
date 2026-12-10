@@ -4,7 +4,7 @@ const diagnostics = new WeakMap();
 const viewportWidths = [1920, 1440, 1280, 1100, 1024, 768, 390];
 
 test.beforeEach(async ({ page }) => {
-  const result = { consoleErrors: [], pageErrors: [], failedRequests: [], httpErrors: [] };
+  const result = { consoleErrors: [], pageErrors: [], failedRequests: [], httpErrors: [], expectedUnavailableResponses: [] };
   diagnostics.set(page, result);
   page.on('console', message => { if (message.type() === 'error') result.consoleErrors.push(message.text()); });
   page.on('pageerror', error => result.pageErrors.push(error.stack || error.message));
@@ -18,11 +18,13 @@ test.afterEach(async ({ page }, testInfo) => {
   const result = diagnostics.get(page);
   if (!result) return;
   console.log(`Browser diagnostics for ${testInfo.title}: ${JSON.stringify(result)}`);
-  const expectedConsoleResponses = result.consoleErrors.filter(message => /status of (400|401) \(/.test(message));
-  const unexpectedConsoleErrors = result.consoleErrors.filter(message => !/status of (400|401) \(/.test(message));
+  const expectedConsoleResponses = result.consoleErrors.filter(message => /status of (400|401) \(/.test(message) || (result.expectedUnavailableResponses.length && /status of 503 \(/.test(message)));
+  const unexpectedConsoleErrors = result.consoleErrors.filter(message =>
+    !/status of (400|401) \(/.test(message) && !(result.expectedUnavailableResponses.length && /status of 503 \(/.test(message))
+  );
   const unexpectedHttpErrors = result.httpErrors.filter(entry => {
     const status = Number(entry.split(' ', 1)[0]);
-    return status >= 400 && ![400,401].includes(status);
+    return status >= 400 && ![400,401].includes(status) && !result.expectedUnavailableResponses.includes(entry);
   });
   const unexpectedNetworkFailures = result.failedRequests.filter(entry => entry.includes('127.0.0.1:3137') && !entry.includes('net::ERR_ABORTED'));
   console.log(`Expected auth/validation HTTP responses logged by Chromium: ${JSON.stringify(expectedConsoleResponses)}`);
@@ -214,4 +216,42 @@ test('region switch updates discovery demos, city choices and fees', async ({ pa
   await page.goto('/tournaments/nyc-winter-open');
   await expect(page.locator('#det-title')).toHaveText('New York Winter Pickleball Open');
   await expect(page.locator('#det-fee')).toContainText('$');
+});
+
+test('phone, verification and recovery pages render their real forms', async ({ page }) => {
+  await page.goto('/phone?mode=signup');
+  await expect(page.getByRole('heading', { name: 'Create an account with your phone' })).toBeVisible();
+  await expect(page.locator('#phone-name')).toBeVisible();
+  await expect(page.locator('#phone-country')).toBeVisible();
+  await expect(page.locator('#phone-terms')).toBeVisible();
+  await expect(page.locator('#pn-shell .pn-brand')).toBeVisible();
+  await page.goto('/phone');
+  await page.locator('#phone-country').selectOption('IN');
+  await page.locator('#phone-number').fill('9876543210');
+  const phoneUnavailable = page.waitForResponse(response => response.url().endsWith('/api/auth/phone/send-otp'));
+  await page.getByRole('button', { name: 'Send verification code' }).click();
+  const phoneResponse = await phoneUnavailable;
+  diagnostics.get(page).expectedUnavailableResponses.push(`${phoneResponse.status()} ${phoneResponse.url()}`);
+  expect(phoneResponse.status()).toBe(503);
+  await expect(page.locator('#phone-message')).toContainText('SMS verification is not configured');
+
+  await page.goto('/forgot-password');
+  await expect(page.getByRole('heading', { name: 'Forgot your password?' })).toBeVisible();
+  await expect(page.locator('#forgot-email')).toBeVisible();
+  await page.locator('#forgot-email').fill('account@example.test');
+  const mailUnavailable = page.waitForResponse(response => response.url().endsWith('/api/auth/forgot-password'));
+  await page.getByRole('button', { name: 'Send reset link' }).click();
+  const mailResponse = await mailUnavailable;
+  diagnostics.get(page).expectedUnavailableResponses.push(`${mailResponse.status()} ${mailResponse.url()}`);
+  expect(mailResponse.status()).toBe(503);
+  await expect(page.locator('#forgot-message')).toContainText('email delivery is not configured');
+
+  await page.goto('/reset-password?token=single-use-token');
+  await expect(page.locator('#reset-token')).toHaveValue('single-use-token');
+  await expect(page.locator('#new-password')).toBeVisible();
+  await expect(page.locator('#confirm-password')).toBeVisible();
+
+  await page.goto('/verify-email?token=verification-token');
+  await expect(page.locator('#verify-token')).toHaveValue('verification-token');
+  await expect(page.getByRole('button', { name: 'Verify email' })).toBeVisible();
 });

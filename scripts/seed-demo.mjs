@@ -49,6 +49,9 @@ if (process.env.NODE_ENV === 'production') {
     const insertDivision = db.prepare(`INSERT INTO divisions
       (id, tournament_id, name, format, skill_level, min_age, fee_minor, max_teams, scoring_rules)
       VALUES (?, ?, ?, ?, 'open', NULL, ?, 32, '{}')`);
+    const insertLiveMatch = db.prepare(`INSERT OR IGNORE INTO live_matches
+      (id, tournament_id, division_id, court_label, team_a, team_b, score_a, score_b, sets_a, sets_b, game_label, status)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'GAME 2 · TO 11', 'LIVE')`);
     let created = 0;
     for (const event of demoEvents) {
       const existing = db.prepare('SELECT organizer_id FROM tournaments WHERE id = ?').get(event.id);
@@ -89,6 +92,14 @@ if (process.env.NODE_ENV === 'production') {
           if (existingDivision && existingDivision.tournament_id !== event.id) throw new Error(`Demo division ${divisionId} is already used by another tournament.`);
           if (!existingDivision) insertDivision.run(divisionId, event.id, name, format, feeMinor);
         }
+        const divisionId = `${event.id}-doubles`;
+        const teams = event.country === 'IN'
+          ? [`${city.name} A / ${city.name} B`, `${city.name} C / ${city.name} D`]
+          : [`${city.name} North / ${city.name} West`, `${city.name} East / ${city.name} South`];
+        const matchId = `demo-live-${event.id}`;
+        const existingMatch = db.prepare('SELECT tournament_id FROM live_matches WHERE id = ?').get(matchId);
+        if (existingMatch && existingMatch.tournament_id !== event.id) throw new Error(`Demo live match ${matchId} is already used by another tournament.`);
+        insertLiveMatch.run(matchId, event.id, divisionId, `Court 1 · ${city.name}`, teams[0], teams[1], 8, 6, 'Sets: 1 (11–7)', 'Sets: 0 (7–11)');
         db.exec('COMMIT');
       } catch (error) { db.exec('ROLLBACK'); throw error; }
     }

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Forgot Password | PlayNation</title>
+  <meta name="description" content="Request a secure password reset link for your PlayNation account.">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/playnation_all_in_one_app/components/baseline.css"><script type="module" src="/playnation_all_in_one_app/components/playnation-shell.js"></script>
+  <style>body{margin:0;background:#f4f4f4;color:#0f2f63;font-family:Onest,sans-serif}.auth-main{min-height:65vh;display:grid;place-items:center;padding:3rem 1rem}.auth-card{width:min(100%,30rem);padding:clamp(1.25rem,5vw,2.5rem);border:1px solid #d9e1ef;border-radius:1.5rem;background:#fff;box-shadow:0 1.5rem 4rem #0f2f6314}.auth-card h1{margin:0 0 .75rem;font-size:clamp(1.7rem,4vw,2.2rem)}.auth-card p{color:#526887;line-height:1.6}.auth-form{display:grid;gap:1rem;margin-top:1.5rem}.auth-form label{display:grid;gap:.4rem;font-weight:600}.auth-form input{min-height:2.8rem;padding:.65rem .85rem;border:1px solid #b9c8df;border-radius:.75rem;font:inherit;color:#0f2f63}.auth-form button{min-height:2.9rem;border:0;border-radius:999px;background:#c2e029;color:#0f2f63;font:inherit;font-weight:700;cursor:pointer}.auth-form button:focus-visible,.auth-form input:focus-visible{outline:3px solid #2563c9;outline-offset:3px}.auth-form button:disabled{opacity:.65;cursor:wait}.auth-message{min-height:1.5rem;padding:.7rem .85rem;border-radius:.75rem;background:#f4f4f4}.auth-message[data-kind=error]{background:#fff0f0;color:#8b1e24}.auth-link{display:inline-block;margin-top:1rem;color:#0f2f63;font-weight:600}</style>
+</head>
+<body><div id="pn-shell"></div><main class="auth-main"><section class="auth-card" aria-labelledby="forgot-title">
+  <p>PLAYNATION ACCOUNT</p><h1 id="forgot-title">Forgot your password?</h1><p>Enter the email used for your account. If it is eligible, we’ll send a one-time reset link.</p>
+  <div id="forgot-message" class="auth-message" role="status" aria-live="polite"></div>
+  <form id="forgot-form" class="auth-form"><label>Email address<input id="forgot-email" name="email" type="email" autocomplete="email" required></label><button id="forgot-submit" type="submit">Send reset link</button></form>
+  <a class="auth-link" href="/login">Back to sign in</a>
+</section></main><div id="pn-footer-mount"></div>
+<script type="module">
+  const form=document.getElementById('forgot-form');const message=document.getElementById('forgot-message');
+  form.addEventListener('submit',async event=>{event.preventDefault();const button=document.getElementById('forgot-submit');button.disabled=true;button.textContent='Sending…';message.dataset.kind='info';
+    try{const response=await fetch('/api/auth/forgot-password',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({email:document.getElementById('forgot-email').value.trim()})});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error?.message||data.error||'Could not request password recovery.');message.textContent=data.message||'If an eligible account matches, a reset link has been sent.';}
+    catch(error){message.textContent=error instanceof TypeError?'Server unreachable. Check your connection and try again.':error.message;message.dataset.kind='error';}
+    finally{button.disabled=false;button.textContent='Send reset link';}
+  });
+</script></body></html>

@@ -10,8 +10,10 @@ import { initializeContactModel } from './src/models/contactModel.js';
 import { initializeTournamentSearch } from './src/models/tournamentModel.js';
 import { handleContactRoute } from './src/routes/contactRoutes.js';
 import { handleTournamentRoute } from './src/routes/tournamentRoutes.js';
+import { handleLiveMatchRoute } from './src/routes/liveMatchRoutes.js';
 import { createContactRateLimiter } from './src/middlewares/rateLimit.js';
 import { sendApiError } from './src/middlewares/errorHandler.js';
+import { createTwilioVerifyAdapter } from './src/services/phoneVerification.js';
 import { cityFor, countryFor, formatPhoneNumber, publicRegionConfig, regionConfig, stateFor, validatePhone } from './playnation_all_in_one_app/components/region-config.js';
 
 const root = dirname(fileURLToPath(import.meta.url));
@@ -49,10 +51,6 @@ export function createApplication(options = {}) {
   `);
   const userColumns = db.prepare('PRAGMA table_info(users)').all().map(column => column.name);
   if (!userColumns.includes('role')) db.exec("ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'player' CHECK(role IN ('player', 'host', 'admin'))");
-  if (settings.adminEmails.length) {
-    const marks = settings.adminEmails.map(() => '?').join(',');
-    db.prepare(`UPDATE users SET role = 'admin' WHERE lower(email) IN (${marks})`).run(...settings.adminEmails);
-  }
   db.exec(`CREATE TABLE IF NOT EXISTS migration_history (
     version INTEGER PRIMARY KEY,
     filename TEXT NOT NULL UNIQUE,
@@ -62,7 +60,9 @@ export function createApplication(options = {}) {
   for (const migration of [
     { version: 1, filename: '001_host_profiles.sql' },
     { version: 2, filename: '002_country_regions.sql' },
-    { version: 3, filename: '003_tournaments.sql' }
+    { version: 3, filename: '003_tournaments.sql' },
+    { version: 4, filename: '004_auth_accounts.sql', rebuildsUsers: true },
+    { version: 5, filename: '005_live_matches.sql' }
   ]) {
     const migrationSql = readFileSync(join(root, 'migrations', migration.filename), 'utf8');
     const migrationChecksum = createHash('sha256').update(migrationSql).digest('hex');
@@ -73,29 +73,74 @@ export function createApplication(options = {}) {
       }
       continue;
     }
+    if (migration.rebuildsUsers) db.exec('PRAGMA foreign_keys = OFF');
     db.exec('BEGIN IMMEDIATE');
     try {
       db.exec(migrationSql);
+      if (migration.rebuildsUsers) {
+        const violations = db.prepare('PRAGMA foreign_key_check').all();
+        if (violations.length) throw new Error(`Migration ${migration.filename} would break existing foreign keys.`);
+      }
       db.prepare('INSERT INTO migration_history (version, filename, checksum) VALUES (?, ?, ?)').run(migration.version, migration.filename, migrationChecksum);
       db.exec('COMMIT');
     } catch (error) {
       db.exec('ROLLBACK');
       throw error;
+    } finally {
+      if (migration.rebuildsUsers) db.exec('PRAGMA foreign_keys = ON');
     }
+  }
+  if (settings.adminEmails.length) {
+    const marks = settings.adminEmails.map(() => '?').join(',');
+    db.prepare(`UPDATE users SET role = 'admin', updated_at = datetime('now') WHERE lower(email) IN (${marks}) AND email_verified = 1`).run(...settings.adminEmails);
   }
   initializeContactModel(db);
   initializeTournamentSearch(db);
 
   const statements = {
-    userByEmail: db.prepare('SELECT id, full_name AS fullName, email, phone, role, country, city FROM users WHERE email = ?'),
-    userById: db.prepare('SELECT id, full_name AS fullName, email, phone, role, country, city FROM users WHERE id = ?'),
-    createUser: db.prepare('INSERT INTO users (id, full_name, email, phone, password_hash, role, country, city) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'),
-    passwordByEmail: db.prepare('SELECT id, password_hash FROM users WHERE email = ?'),
+    userByEmail: db.prepare('SELECT id, full_name AS fullName, email, phone, role, country, city, email_verified AS emailVerified, phone_verified AS phoneVerified, profile_completed AS profileCompleted, account_status AS accountStatus FROM users WHERE email = ?'),
+    userById: db.prepare('SELECT id, full_name AS fullName, email, phone, role, country, city, email_verified AS emailVerified, phone_verified AS phoneVerified, profile_completed AS profileCompleted, account_status AS accountStatus FROM users WHERE id = ?'),
+    createUser: db.prepare("INSERT INTO users (id, full_name, email, phone, password_hash, role, country, city, terms_accepted_at, profile_completed, phone_verified, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))"),
+    createAuthAccount: db.prepare('INSERT INTO auth_accounts (id, user_id, provider, provider_user_id, provider_email, email_verified) VALUES (?, ?, ?, ?, ?, ?)'),
+    passwordByEmail: db.prepare('SELECT id, password_hash, account_status FROM users WHERE email = ?'),
+    passwordById: db.prepare('SELECT password_hash FROM users WHERE id = ?'),
+    authAccountsByUser: db.prepare('SELECT provider, provider_email AS email, email_verified AS emailVerified, created_at AS linkedAt FROM auth_accounts WHERE user_id = ? ORDER BY created_at'),
+    countAuthAccounts: db.prepare('SELECT COUNT(*) AS count FROM auth_accounts WHERE user_id = ?'),
+    deleteAuthAccount: db.prepare('DELETE FROM auth_accounts WHERE user_id = ? AND provider = ?'),
+    sessionAgeByHash: db.prepare("SELECT (unixepoch('now') - unixepoch(created_at)) * 1000 AS ageMs FROM sessions WHERE user_id = ? AND token_hash = ?"),
+    clearEmailPassword: db.prepare("UPDATE users SET email = NULL, password_hash = NULL, email_verified = 0, updated_at = datetime('now') WHERE id = ?"),
+    clearVerifiedPhone: db.prepare("UPDATE users SET phone = NULL, phone_verified = 0, updated_at = datetime('now') WHERE id = ?"),
+    demoteAdmin: db.prepare("UPDATE users SET role = 'player', updated_at = datetime('now') WHERE id = ? AND role = 'admin'"),
+    demoteAdmin: db.prepare("UPDATE users SET role = 'player', updated_at = datetime('now') WHERE id = ? AND role = 'admin'"),
+    updateLastLogin: db.prepare("UPDATE users SET last_login_at = datetime('now'), updated_at = datetime('now') WHERE id = ?"),
+    updatePassword: db.prepare("UPDATE users SET password_hash = ?, updated_at = datetime('now') WHERE id = ?"),
+    resetTokenByHash: db.prepare('SELECT id, user_id FROM password_reset_tokens WHERE token_hash = ? AND used_at IS NULL AND expires_at > ?'),
+    createResetToken: db.prepare('INSERT INTO password_reset_tokens (id, user_id, token_hash, expires_at, created_at) VALUES (?, ?, ?, ?, ?)'),
+    consumeResetToken: db.prepare('UPDATE password_reset_tokens SET used_at = ? WHERE id = ? AND used_at IS NULL'),
+    deleteResetTokens: db.prepare('DELETE FROM password_reset_tokens WHERE user_id = ? AND used_at IS NULL'),
+    deleteUserSessions: db.prepare('DELETE FROM sessions WHERE user_id = ?'),
+    deleteOtherSessions: db.prepare('DELETE FROM sessions WHERE user_id = ? AND token_hash <> ?'),
+    verificationTokenByHash: db.prepare('SELECT id, user_id FROM email_verification_tokens WHERE token_hash = ? AND used_at IS NULL AND expires_at > ?'),
+    createVerificationToken: db.prepare('INSERT INTO email_verification_tokens (id, user_id, token_hash, expires_at, created_at) VALUES (?, ?, ?, ?, ?)'),
+    consumeVerificationToken: db.prepare('UPDATE email_verification_tokens SET used_at = ? WHERE id = ? AND used_at IS NULL'),
+    deleteVerificationTokens: db.prepare('DELETE FROM email_verification_tokens WHERE user_id = ? AND used_at IS NULL'),
+    verifyUserEmail: db.prepare("UPDATE users SET email_verified = 1, updated_at = datetime('now') WHERE id = ?"),
+    verifyEmailAccount: db.prepare("UPDATE auth_accounts SET email_verified = 1, updated_at = datetime('now') WHERE user_id = ? AND provider = 'email'"),
+    authAccountByIdentity: db.prepare('SELECT user_id FROM auth_accounts WHERE provider = ? AND provider_user_id = ?'),
+    createPhoneVerification: db.prepare('INSERT INTO phone_verifications (id, user_id, phone_number, country, pending_full_name, requested_role, purpose, expires_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'),
+    phoneVerificationById: db.prepare('SELECT * FROM phone_verifications WHERE id = ?'),
+    updatePhoneProviderReference: db.prepare('UPDATE phone_verifications SET provider_reference = ? WHERE id = ?'),
+    deletePhoneVerification: db.prepare('DELETE FROM phone_verifications WHERE id = ?'),
+    recentPhoneVerification: db.prepare('SELECT id FROM phone_verifications WHERE phone_number = ? AND created_at > ? AND verified_at IS NULL ORDER BY created_at DESC LIMIT 1'),
+    incrementPhoneAttempts: db.prepare('UPDATE phone_verifications SET attempt_count = attempt_count + 1 WHERE id = ? AND verified_at IS NULL AND expires_at > ? AND attempt_count < 5'),
+    consumePhoneVerification: db.prepare('UPDATE phone_verifications SET verified_at = ? WHERE id = ? AND verified_at IS NULL AND expires_at > ? AND attempt_count <= 5'),
+    updateVerifiedPhone: db.prepare("UPDATE users SET phone = ?, phone_verified = 1, updated_at = datetime('now') WHERE id = ?"),
+    auditAuth: db.prepare('INSERT INTO auth_audit_logs (id, user_id, event_type, provider, status, created_at) VALUES (?, ?, ?, ?, ?, ?)'),
     createSession: db.prepare('INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)'),
-    sessionUser: db.prepare(`SELECT u.id, u.full_name AS fullName, u.email, u.phone, u.role, u.country, u.city, s.expires_at
+    sessionUser: db.prepare(`SELECT u.id, u.full_name AS fullName, u.email, u.phone, u.role, u.country, u.city, u.account_status AS accountStatus, s.expires_at
       FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ?`),
     deleteSession: db.prepare('DELETE FROM sessions WHERE token_hash = ?'),
-    updateProfile: db.prepare('UPDATE users SET full_name = ?, phone = ?, country = ?, city = ? WHERE id = ?'),
+    updateProfile: db.prepare("UPDATE users SET full_name = ?, phone = ?, country = ?, city = ?, profile_completed = 1, updated_at = datetime('now') WHERE id = ?"),
     hostProfileByUser: db.prepare(`SELECT organisation_name AS organisationName, organisation_type AS organisationType,
       city, country, state, sports, phone, terms_accepted_at AS termsAcceptedAt, kyc_status AS kycStatus, created_at AS createdAt
       FROM host_profiles WHERE user_id = ?`),
@@ -105,8 +150,51 @@ export function createApplication(options = {}) {
     updateHostProfile: db.prepare(`UPDATE host_profiles SET organisation_name = ?, organisation_type = ?, city = ?, country = ?, state = ?, sports = ?, phone = ? WHERE user_id = ?`),
     promoteToHost: db.prepare("UPDATE users SET role = 'host', country = ?, city = ? WHERE id = ? AND role = 'player'")
   };
+  db.prepare('DELETE FROM sessions WHERE expires_at <= ?').run(Date.now());
+  db.prepare('DELETE FROM password_reset_tokens WHERE expires_at <= ? OR used_at IS NOT NULL').run(Date.now());
+  db.prepare('DELETE FROM email_verification_tokens WHERE expires_at <= ? OR used_at IS NOT NULL').run(Date.now());
+  db.prepare('DELETE FROM oauth_transactions WHERE expires_at <= ? OR consumed_at IS NOT NULL').run(Date.now());
+  db.prepare('DELETE FROM phone_verifications WHERE expires_at < ?').run(Date.now() - 24 * 60 * 60 * 1000);
   const cookieName = 'playnation_session';
   const digest = value => createHash('sha256').update(value).digest('hex');
+  const authMailer = settings.authMailer || null;
+  const phoneVerificationProvider = settings.phoneVerificationProvider || createTwilioVerifyAdapter();
+  const appBaseUrl = (process.env.APP_BASE_URL || `http://localhost:${settings.port}`).replace(/\/$/, '');
+  async function sendAuthMail(message) {
+    if (!authMailer) return false;
+    await authMailer(message);
+    return true;
+  }
+  async function issueEmailToken({ userId, email, kind }) {
+    if (!authMailer) throw Object.assign(new Error('Email delivery is not configured.'), { status: 503, code: 'EMAIL_DELIVERY_UNAVAILABLE' });
+    const token = randomBytes(32).toString('base64url');
+    const tokenHash = digest(token);
+    const now = Date.now();
+    const isReset = kind === 'password-reset';
+    const url = new URL(isReset ? '/reset-password' : '/verify-email', appBaseUrl);
+    url.searchParams.set('token', token);
+    withTransaction(() => {
+      if (isReset) {
+        statements.deleteResetTokens.run(userId);
+        statements.createResetToken.run(randomBytes(16).toString('hex'), userId, tokenHash, now + 20 * 60 * 1000, now);
+      } else {
+        statements.deleteVerificationTokens.run(userId);
+        statements.createVerificationToken.run(randomBytes(16).toString('hex'), userId, tokenHash, now + 24 * 60 * 60 * 1000, now);
+      }
+    });
+    try {
+      await sendAuthMail({
+        to: email,
+        subject: isReset ? 'Reset your PlayNation password' : 'Verify your PlayNation email',
+        text: `${isReset ? 'Reset your password' : 'Verify your email'} using this single-use link: ${url.href}`,
+        url: url.href
+      });
+    } catch (error) {
+      withTransaction(() => isReset ? statements.deleteResetTokens.run(userId) : statements.deleteVerificationTokens.run(userId));
+      throw Object.assign(new Error('Email delivery is currently unavailable.'), { status: 503, code: 'EMAIL_DELIVERY_UNAVAILABLE', cause: error });
+    }
+    return true;
+  }
   const json = (res, status, data, headers = {}) => {
     const payload = data?.error && typeof data.error === 'string'
       ? { ...data, error: { code: status === 401 ? 'UNAUTHORIZED' : status === 403 ? 'FORBIDDEN' : status === 404 ? 'NOT_FOUND' : status === 429 ? 'RATE_LIMITED' : 'REQUEST_ERROR', message: data.error } }
@@ -123,6 +211,10 @@ export function createApplication(options = {}) {
   function sessionCookie(token, maxAge) {
     const secure = process.env.NODE_ENV === 'production' ? '; Secure' : '';
     return `${cookieName}=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secure}`;
+  }
+  function rotatePresentedSession(req) {
+    const existing = cookies(req)[cookieName];
+    if (existing) statements.deleteSession.run(digest(existing));
   }
   function localHost(hostname) {
     return hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '[::1]' || hostname === '::1';
@@ -179,6 +271,12 @@ export function createApplication(options = {}) {
       json(res, 401, { error: 'Your session has expired. Please sign in again.' });
       return null;
     }
+    if (session.accountStatus !== 'active') {
+      statements.deleteSession.run(digest(token));
+      res.setHeader('Set-Cookie', sessionCookie('', 0));
+      json(res, 403, { error: 'This account is not currently available. Contact support for help.' });
+      return null;
+    }
     req.user = { id: session.id, role: session.role };
     return { id: session.id, role: session.role, fullName: session.fullName, email: session.email, phone: session.phone, country: session.country, city: session.city };
   }
@@ -187,6 +285,10 @@ export function createApplication(options = {}) {
     if (!token) return null;
     const session = statements.sessionUser.get(digest(token));
     if (!session || session.expires_at <= Date.now()) {
+      statements.deleteSession.run(digest(token));
+      return null;
+    }
+    if (session.accountStatus !== 'active') {
       statements.deleteSession.run(digest(token));
       return null;
     }
@@ -261,11 +363,23 @@ export function createApplication(options = {}) {
   }
   const authRateLimits = settings.authRateLimits || {
     signup: createContactRateLimiter({ limit: 5 }),
-    login: createContactRateLimiter({ limit: 5 })
+    login: createContactRateLimiter({ limit: 5 }),
+    passwordReset: createContactRateLimiter({ limit: 5 }),
+    emailVerification: createContactRateLimiter({ limit: 5 }),
+    phoneSend: createContactRateLimiter({ limit: 5 }),
+    phoneVerify: createContactRateLimiter({ limit: 10 })
   };
+  const phoneNumberRateLimit = createContactRateLimiter({ limit: 3, windowMs: 60 * 60 * 1000 });
   function rateLimitAuth(req, kind) {
     const address = req.socket.remoteAddress || 'unknown';
-    authRateLimits[kind](`${address}:${kind}`);
+    const limiter = authRateLimits[kind];
+    if (!limiter) throw Object.assign(new Error('Authentication rate limit is not configured.'), { status: 500, code: 'RATE_LIMIT_NOT_CONFIGURED' });
+    limiter(`${address}:${kind}`);
+  }
+  function phoneE164(phone, country) {
+    if (!validatePhone(phone, country)) return null;
+    const digits = String(phone).replace(/\D/g, '');
+    return `${countryFor(country).phoneCode}${digits.slice(-10)}`;
   }
   function createHostProfile(userId, profile) {
     statements.createHostProfile.run(userId, profile.organisationName, profile.organisationType, profile.city,
@@ -332,7 +446,9 @@ export function createApplication(options = {}) {
       const passwordHash = await bcrypt.hash(password, 12);
       try {
         withTransaction(() => {
-          statements.createUser.run(userId, fullName, email, phone ? formatPhoneNumber(phone, region.value.country) : null, passwordHash, role, region.value.country, region.value.city);
+          const acceptedAt = termsAccepted || hostProfile ? new Date().toISOString() : null;
+          statements.createUser.run(userId, fullName, email, phone ? formatPhoneNumber(phone, region.value.country) : null, passwordHash, role, region.value.country, region.value.city, acceptedAt, 1, 0);
+          statements.createAuthAccount.run(randomBytes(16).toString('hex'), userId, 'email', email, email, 0);
           if (hostProfile) createHostProfile(userId, hostProfile);
         });
       }
@@ -340,8 +456,19 @@ export function createApplication(options = {}) {
         if (String(error.message).includes('UNIQUE')) return json(res, 409, { error: 'An account with this email already exists.' }), true;
         throw error;
       }
+      let verificationDelivery = 'unavailable';
+      if (authMailer) {
+        try {
+          await issueEmailToken({ userId, email, kind: 'email-verification' });
+          verificationDelivery = 'sent';
+        } catch (error) {
+          if (error.status !== 503) throw error;
+        }
+      }
+      rotatePresentedSession(req);
+      statements.updateLastLogin.run(userId);
       const session = createSession(userId, body.remember === true || body.rememberMe === true);
-      return json(res, 201, { message: 'Account created successfully.', user: publicUser(userId) }, { 'Set-Cookie': sessionCookie(session.token, session.maxAge) }), true;
+      return json(res, 201, { message: 'Account created successfully.', emailVerification: verificationDelivery, user: publicUser(userId) }, { 'Set-Cookie': sessionCookie(session.token, session.maxAge) }), true;
     }
     if (req.method === 'POST' && pathname === '/api/auth/login') {
       rateLimitAuth(req, 'login');
@@ -351,6 +478,9 @@ export function createApplication(options = {}) {
       if (!validEmail(email) || !password) return json(res, 400, { error: 'Enter a valid email address and password.' }), true;
       const row = statements.passwordByEmail.get(email);
       if (!row || !(await bcrypt.compare(password, row.password_hash))) return json(res, 401, { error: 'Email or password is incorrect.' }), true;
+      if (row.account_status !== 'active') return json(res, 403, { error: 'This account is not currently available. Contact support for help.' }), true;
+      rotatePresentedSession(req);
+      statements.updateLastLogin.run(row.id);
       const session = createSession(row.id, body.remember === true || body.rememberMe === true);
       return json(res, 200, { message: 'Signed in successfully.', user: publicUser(row.id) }, { 'Set-Cookie': sessionCookie(session.token, session.maxAge) }), true;
     }
@@ -358,6 +488,251 @@ export function createApplication(options = {}) {
       const token = cookies(req)[cookieName];
       if (token) statements.deleteSession.run(digest(token));
       return json(res, 200, { message: 'Signed out successfully.' }, { 'Set-Cookie': sessionCookie('', 0) }), true;
+    }
+    if (req.method === 'POST' && ['/api/auth/forgot-password', '/api/auth/password-reset/request'].includes(pathname)) {
+      rateLimitAuth(req, 'passwordReset');
+      const body = await readBody(req);
+      const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
+      if (!validEmail(email)) return json(res, 400, { error: 'Enter a valid email address.' }), true;
+      if (!authMailer) return json(res, 503, { error: 'Password recovery is temporarily unavailable because email delivery is not configured.' }), true;
+      const account = db.prepare("SELECT id, email FROM users WHERE email = ? AND email_verified = 1 AND password_hash IS NOT NULL AND account_status = 'active'").get(email);
+      if (account) {
+        try {
+          await issueEmailToken({ userId: account.id, email: account.email, kind: 'password-reset' });
+          statements.auditAuth.run(randomBytes(16).toString('hex'), account.id, 'password_reset_requested', 'email', 'success', Date.now());
+        } catch {
+          statements.auditAuth.run(randomBytes(16).toString('hex'), account.id, 'password_reset_requested', 'email', 'failure', Date.now());
+        }
+      }
+      return json(res, 202, { message: 'If an eligible account matches that address, a password reset link has been sent.' }), true;
+    }
+    if (req.method === 'POST' && ['/api/auth/reset-password', '/api/auth/password-reset/confirm'].includes(pathname)) {
+      rateLimitAuth(req, 'passwordReset');
+      const body = await readBody(req);
+      const token = typeof body.token === 'string' ? body.token : '';
+      const password = typeof body.newPassword === 'string' ? body.newPassword : typeof body.password === 'string' ? body.password : '';
+      if (password.length < 8 || Buffer.byteLength(password, 'utf8') > 72) return json(res, 400, { error: 'Password must be at least 8 characters and no more than 72 bytes.' }), true;
+      if (body.confirmPassword !== undefined && body.confirmPassword !== password) return json(res, 400, { error: 'Passwords do not match.' }), true;
+      const found = statements.resetTokenByHash.get(digest(token), Date.now());
+      if (!found) return json(res, 400, { error: 'This password reset link is invalid or expired. Request a new one.' }), true;
+      const passwordHash = await bcrypt.hash(password, 12);
+      let userId = null;
+      withTransaction(() => {
+        const current = statements.resetTokenByHash.get(digest(token), Date.now());
+        if (!current) return;
+        userId = current.user_id;
+        statements.updatePassword.run(passwordHash, userId);
+        statements.consumeResetToken.run(Date.now(), current.id);
+        statements.deleteUserSessions.run(userId);
+        statements.auditAuth.run(randomBytes(16).toString('hex'), userId, 'password_reset_completed', 'email', 'success', Date.now());
+      });
+      if (!userId) return json(res, 400, { error: 'This password reset link is invalid or expired. Request a new one.' }), true;
+      const email = db.prepare('SELECT email FROM users WHERE id = ?').get(userId)?.email;
+      if (email && authMailer) sendAuthMail({ to: email, subject: 'Your PlayNation password was changed', text: 'Your PlayNation password was changed. If you did not make this change, contact PlayNation support.' }).catch(() => {});
+      return json(res, 200, { message: 'Password updated. Sign in with your new password.' }, { 'Set-Cookie': sessionCookie('', 0) }), true;
+    }
+    if (req.method === 'POST' && pathname === '/api/auth/email/send-verification') {
+      rateLimitAuth(req, 'emailVerification');
+      const user = await requireUser(req, res);
+      if (!user) return true;
+      if (!user.email) return json(res, 400, { error: 'Add an email address before requesting verification.' }), true;
+      const row = statements.userById.get(user.id);
+      if (row.emailVerified) return json(res, 200, { message: 'Your email is already verified.' }), true;
+      try {
+        await issueEmailToken({ userId: user.id, email: user.email, kind: 'email-verification' });
+      } catch (error) {
+        return json(res, error.status || 503, { error: error.status ? error.message : 'Email verification is temporarily unavailable.' }), true;
+      }
+      return json(res, 202, { message: 'A verification link has been sent to your email address.' }), true;
+    }
+    if (req.method === 'POST' && pathname === '/api/auth/email/verify') {
+      rateLimitAuth(req, 'emailVerification');
+      const body = await readBody(req);
+      const token = typeof body.token === 'string' ? body.token : '';
+      let userId = null;
+      withTransaction(() => {
+        const row = statements.verificationTokenByHash.get(digest(token), Date.now());
+        if (!row) return;
+        userId = row.user_id;
+        statements.consumeVerificationToken.run(Date.now(), row.id);
+        statements.verifyUserEmail.run(userId);
+        statements.verifyEmailAccount.run(userId);
+        if (settings.adminEmails.length) {
+          const marks = settings.adminEmails.map(() => '?').join(',');
+          db.prepare(`UPDATE users SET role = 'admin', updated_at = datetime('now') WHERE id = ? AND lower(email) IN (${marks})`).run(userId, ...settings.adminEmails);
+        }
+        statements.auditAuth.run(randomBytes(16).toString('hex'), userId, 'email_verified', 'email', 'success', Date.now());
+      });
+      if (!userId) return json(res, 400, { error: 'This verification link is invalid or expired. Request a new one.' }), true;
+      return json(res, 200, { message: 'Email verified successfully.' }), true;
+    }
+    if (req.method === 'POST' && ['/api/auth/phone/send-otp', '/api/auth/accounts/link/start'].includes(pathname)) {
+      rateLimitAuth(req, 'phoneSend');
+      const body = await readBody(req);
+      const country = body.country;
+      const phone = phoneE164(body.phone, country);
+      const purpose = pathname === '/api/auth/accounts/link/start' ? 'link' : body.purpose || 'login';
+      const requestedRole = body.role === undefined ? 'player' : body.role;
+      if (!phone || !countryFor(country)) return json(res, 400, { error: 'Enter a valid India or US phone number.' }), true;
+      if (!['login', 'signup', 'link'].includes(purpose)) return json(res, 400, { error: 'Choose a valid phone verification purpose.' }), true;
+      if (!['player', 'host'].includes(requestedRole)) return json(res, 400, { error: 'Choose Player or Host to create an account.' }), true;
+      const name = typeof body.fullName === 'string' ? body.fullName.trim() : '';
+      if (purpose === 'signup' && (name.length < 2 || name.length > 100 || body.termsAccepted !== true)) {
+        return json(res, 400, { error: 'Enter your name and accept the terms before creating an account.' }), true;
+      }
+      let linkUserId = null;
+      if (purpose === 'link') {
+        const user = await requireUser(req, res);
+        if (!user) return true;
+        linkUserId = user.id;
+        const currentToken = cookies(req)[cookieName];
+        const authAge = currentToken ? statements.sessionAgeByHash.get(user.id, digest(currentToken))?.ageMs : null;
+        if (!Number.isFinite(authAge) || authAge < 0 || authAge > 10 * 60 * 1000) return json(res, 401, { error: 'Sign in again before linking a sign-in method.' }), true;
+        const linked = statements.authAccountByIdentity.get('phone', phone);
+        if (linked && linked.user_id !== user.id) return json(res, 409, { error: 'That phone number cannot be linked to this account.' }), true;
+      }
+      const address = req.socket.remoteAddress || 'unknown';
+      phoneNumberRateLimit(`${address}:${phone}`);
+      if (!phoneVerificationProvider.configured) return json(res, 503, { error: 'Phone sign-in is unavailable because SMS verification is not configured.' }), true;
+      if (statements.recentPhoneVerification.get(phone, Date.now() - 60_000)) {
+        return json(res, 429, { error: 'Please wait 60 seconds before requesting another code.' }), true;
+      }
+      const challengeId = randomBytes(16).toString('hex');
+      const now = Date.now();
+      statements.createPhoneVerification.run(challengeId, linkUserId, phone, country, purpose === 'signup' ? name : null, requestedRole, purpose, now + 10 * 60 * 1000, now);
+      try {
+        const sent = await phoneVerificationProvider.send({ to: phone });
+        statements.updatePhoneProviderReference.run(sent.reference, challengeId);
+      } catch (error) {
+        statements.deletePhoneVerification.run(challengeId);
+        return json(res, error.status || 503, { error: error.status ? error.message : 'Phone verification is temporarily unavailable.' }), true;
+      }
+      return json(res, 202, { challengeId, expiresIn: 600, resendAfter: 60, message: 'If this number can use PlayNation phone sign-in, a verification code has been sent.' });
+    }
+    if (req.method === 'POST' && pathname === '/api/auth/phone/verify-otp') {
+      rateLimitAuth(req, 'phoneVerify');
+      const body = await readBody(req);
+      const challengeId = typeof body.challengeId === 'string' ? body.challengeId : '';
+      const code = typeof body.code === 'string' ? body.code.trim() : '';
+      if (!challengeId || !/^\d{4,10}$/.test(code)) return json(res, 400, { error: 'Enter the verification code that was sent.' }), true;
+      const challenge = statements.phoneVerificationById.get(challengeId);
+      if (!challenge || challenge.expires_at <= Date.now() || challenge.verified_at || challenge.attempt_count >= 5 || !challenge.provider_reference) {
+        return json(res, 400, { error: 'This phone verification request is invalid or expired. Request a new code.' }), true;
+      }
+      statements.incrementPhoneAttempts.run(challengeId, Date.now());
+      let checked;
+      try { checked = await phoneVerificationProvider.check({ to: challenge.phone_number, code }); }
+      catch { return json(res, 503, { error: 'Phone verification is temporarily unavailable.' }), true; }
+      if (!checked.approved) {
+        statements.auditAuth.run(randomBytes(16).toString('hex'), challenge.user_id, 'phone_verification_failed', 'phone', 'failure', Date.now());
+        return json(res, 401, { error: 'The verification code is incorrect or expired.' }), true;
+      }
+      let consumed = false;
+      withTransaction(() => { consumed = statements.consumePhoneVerification.run(Date.now(), challengeId, Date.now()).changes === 1; });
+      if (!consumed) return json(res, 400, { error: 'This phone verification request is invalid or expired. Request a new code.' }), true;
+
+      const identity = statements.authAccountByIdentity.get('phone', challenge.phone_number);
+      if (challenge.purpose === 'link') {
+        if (!challenge.user_id) return json(res, 401, { error: 'Sign in again before linking a phone number.' }), true;
+        if (identity && identity.user_id !== challenge.user_id) return json(res, 409, { error: 'That phone number is linked to another account.' }), true;
+        if (!identity) {
+          withTransaction(() => {
+            statements.createAuthAccount.run(randomBytes(16).toString('hex'), challenge.user_id, 'phone', challenge.phone_number, null, 0);
+            statements.updateVerifiedPhone.run(formatPhoneNumber(challenge.phone_number, challenge.country), challenge.user_id);
+            statements.auditAuth.run(randomBytes(16).toString('hex'), challenge.user_id, 'phone_linked', 'phone', 'success', Date.now());
+          });
+        }
+        return json(res, 200, { message: 'Phone number verified and linked.' });
+      }
+
+      let userId = identity?.user_id || null;
+      let created = false;
+      if (!userId && challenge.purpose === 'signup') {
+        userId = randomBytes(16).toString('hex');
+        try {
+          withTransaction(() => {
+            statements.createUser.run(userId, challenge.pending_full_name, null, formatPhoneNumber(challenge.phone_number, challenge.country), null,
+              'player', challenge.country, null, new Date().toISOString(), 0, 1);
+            statements.createAuthAccount.run(randomBytes(16).toString('hex'), userId, 'phone', challenge.phone_number, null, 0);
+            statements.updateLastLogin.run(userId);
+            statements.auditAuth.run(randomBytes(16).toString('hex'), userId, 'phone_signup', 'phone', 'success', Date.now());
+          });
+          created = true;
+        } catch (error) {
+          if (!String(error.message).includes('UNIQUE')) throw error;
+          userId = statements.authAccountByIdentity.get('phone', challenge.phone_number)?.user_id || null;
+        }
+      }
+      if (!userId) return json(res, 401, { error: 'Phone number or verification code is incorrect.' }), true;
+      const account = statements.userById.get(userId);
+      if (!account || account.accountStatus !== 'active') return json(res, 403, { error: 'This account is not currently available. Contact support for help.' }), true;
+      if (!created) statements.updateLastLogin.run(userId);
+      rotatePresentedSession(req);
+      const session = createSession(userId, body.remember === true);
+      const redirectTo = created
+        ? (challenge.requested_role === 'host' ? '/host/register' : '/complete-profile?next=%2Fdiscover')
+        : !account.profileCompleted
+          ? (account.role === 'host' ? '/host/register' : '/complete-profile?next=%2Fdiscover')
+          : (account.role === 'admin' ? '/dashboard' : account.role === 'host' ? '/host' : '/discover');
+      return json(res, created ? 201 : 200, { message: created ? 'Phone account created.' : 'Signed in successfully.', user: publicUser(userId), redirectTo }, { 'Set-Cookie': sessionCookie(session.token, session.maxAge) });
+    }
+    if (req.method === 'POST' && pathname === '/api/auth/change-password') {
+      const user = await requireUser(req, res);
+      if (!user) return true;
+      const body = await readBody(req);
+      const currentPassword = typeof body.currentPassword === 'string' ? body.currentPassword : '';
+      const password = typeof body.newPassword === 'string' ? body.newPassword : '';
+      if (password.length < 8 || Buffer.byteLength(password, 'utf8') > 72) return json(res, 400, { error: 'Password must be at least 8 characters and no more than 72 bytes.' }), true;
+      if (body.confirmPassword !== undefined && body.confirmPassword !== password) return json(res, 400, { error: 'Passwords do not match.' }), true;
+      const credentials = statements.passwordById.get(user.id);
+      if (!credentials?.password_hash || !(await bcrypt.compare(currentPassword, credentials.password_hash))) return json(res, 401, { error: 'Current password is incorrect.' }), true;
+      const passwordHash = await bcrypt.hash(password, 12);
+      const currentToken = cookies(req)[cookieName];
+      withTransaction(() => {
+        statements.updatePassword.run(passwordHash, user.id);
+        statements.deleteOtherSessions.run(user.id, currentToken ? digest(currentToken) : '');
+        statements.auditAuth.run(randomBytes(16).toString('hex'), user.id, 'password_changed', 'email', 'success', Date.now());
+      });
+      if (user.email && authMailer) sendAuthMail({ to: user.email, subject: 'Your PlayNation password was changed', text: 'Your PlayNation password was changed. If you did not make this change, contact PlayNation support.' }).catch(() => {});
+      return json(res, 200, { message: 'Password changed successfully.' });
+    }
+    if (req.method === 'POST' && pathname === '/api/auth/logout-all') {
+      const user = await requireUser(req, res);
+      if (!user) return true;
+      statements.deleteUserSessions.run(user.id);
+      return json(res, 200, { message: 'Signed out from all devices.' }, { 'Set-Cookie': sessionCookie('', 0) }), true;
+    }
+    if (req.method === 'POST' && pathname === '/api/auth/accounts/unlink') {
+      const user = await requireUser(req, res);
+      if (!user) return true;
+      const body = await readBody(req);
+      const provider = typeof body.provider === 'string' ? body.provider : '';
+      if (!['email', 'google', 'apple', 'phone'].includes(provider)) return json(res, 400, { error: 'Choose a valid sign-in method.' }), true;
+      const linked = statements.authAccountsByUser.all(user.id);
+      if (!linked.some(account => account.provider === provider)) return json(res, 404, { error: 'That sign-in method is not linked.' }), true;
+      if (linked.length <= 1) return json(res, 400, { error: 'Keep at least one sign-in method linked to your account.' }), true;
+      const sessionToken = cookies(req)[cookieName];
+      const sessionAge = sessionToken ? statements.sessionAgeByHash.get(user.id, digest(sessionToken))?.ageMs : null;
+      if (!Number.isFinite(sessionAge) || sessionAge < 0 || sessionAge > 10 * 60 * 1000) return json(res, 401, { error: 'Sign in again before changing linked sign-in methods.' }), true;
+      if (provider === 'email') {
+        const password = typeof body.currentPassword === 'string' ? body.currentPassword : '';
+        const account = statements.passwordById.get(user.id);
+        if (!account?.password_hash || !(await bcrypt.compare(password, account.password_hash))) return json(res, 401, { error: 'Current password is incorrect.' }), true;
+      }
+      withTransaction(() => {
+        statements.deleteAuthAccount.run(user.id, provider);
+        if (provider === 'email') statements.clearEmailPassword.run(user.id);
+        if (provider === 'email') statements.demoteAdmin.run(user.id);
+        if (provider === 'email') statements.demoteAdmin.run(user.id);
+        if (provider === 'phone') statements.clearVerifiedPhone.run(user.id);
+        statements.auditAuth.run(randomBytes(16).toString('hex'), user.id, 'authentication_method_unlinked', provider, 'success', Date.now());
+      });
+      return json(res, 200, { message: 'Sign-in method removed.', accounts: statements.authAccountsByUser.all(user.id) });
+    }
+    if (req.method === 'GET' && pathname === '/api/auth/accounts') {
+      const user = await requireUser(req, res);
+      if (user) json(res, 200, { accounts: statements.authAccountsByUser.all(user.id) });
+      return true;
     }
     if (req.method === 'GET' && pathname === '/api/auth/profile') {
       const user = await requireUser(req, res);
@@ -416,7 +791,7 @@ export function createApplication(options = {}) {
   const securityHeaders = helmet({ contentSecurityPolicy: false, crossOriginEmbedderPolicy: false, strictTransportSecurity: process.env.NODE_ENV === 'production' ? undefined : false });
   const rateLimit = settings.rateLimit || createContactRateLimiter();
   const tournamentRateLimit = settings.tournamentRateLimit || createContactRateLimiter({ limit: 60 });
-  const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.ico': 'image/x-icon' };
+  const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon' };
   const pageSafetyScript = `<style>
     #pn-page-script-error[hidden]{display:none!important}#pn-page-script-error{position:fixed;z-index:2147483647;inset:0;display:grid;place-items:center;padding:1.25rem;background:rgba(8,25,54,.78);color:#0f2f63;font:16px/1.5 system-ui,sans-serif}#pn-page-script-error>div{width:min(100%,32rem);padding:2rem;border-radius:1.25rem;background:#fff;box-shadow:0 1rem 4rem rgba(0,0,0,.24)}#pn-page-script-error h1{margin:0 0 .75rem;font-size:1.5rem}#pn-page-script-error p{margin:0 0 1.25rem}#pn-page-script-error nav{display:flex;flex-wrap:wrap;gap:.75rem}#pn-page-script-error a,#pn-page-script-error button{display:inline-flex;align-items:center;justify-content:center;min-height:2.75rem;padding:.65rem 1rem;border:0;border-radius:999px;background:#c2e029;color:#0f2f63;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
     #pn-noscript-warning{position:fixed;z-index:2147483646;inset:1rem 1rem auto;padding:1rem;border:2px solid #0f2f63;border-radius:1rem;background:#fff;color:#0f2f63;font:600 1rem/1.5 system-ui,sans-serif}
@@ -427,12 +802,15 @@ export function createApplication(options = {}) {
     ['/','/playnation_all_in_one_app/code.html'], ['/login','/playnation_sign_in/code.html'], ['/signup','/playnation_create_account/code.html'],
     ['/app','/playnation_all_in_one_app/code.html'], ['/discover','/playnation_discover_tournaments/code.html'], ['/live','/playnation_live_match_centre/code.html'],
     ['/rankings','/playnation_player_rankings/code.html'], ['/dashboard','/playnation_dashboard_host/code.html'], ['/host','/playnation_host_management_console/code.html'],
-    ['/courts','/playnation_courts/code.html'],
-    ['/profile','/playnation_profile/code.html'], ['/host/register','/playnation_host_registration/code.html']
+    ['/courts','/playnation_courts/code.html'], ['/phone','/playnation_phone_auth/code.html'],
+    ['/verify-phone','/playnation_phone_auth/code.html'], ['/complete-profile','/playnation_profile/code.html'],
+    ['/profile','/playnation_profile/code.html'], ['/host/register','/playnation_host_registration/code.html'],
+    ['/forgot-password','/playnation_forgot_password/code.html'], ['/reset-password','/playnation_reset_password/code.html'],
+    ['/verify-email','/playnation_verify_email/code.html']
   ]);
   const legacyPageRoutes = new Map([
     ['/playnation_sign_in/code.html','/login'], ['/playnation_create_account/code.html','/signup'], ['/playnation_all_in_one_app/code.html','/app'],
-    ['/playnation_profile/code.html','/profile'], ['/playnation_host_registration/code.html','/host/register'],
+    ['/playnation_profile/code.html','/profile'], ['/playnation_host_registration/code.html','/host/register'], ['/playnation_phone_auth/code.html','/phone'],
     ['/playnation_discover_tournaments/code.html','/discover'], ['/playnation_live_match_centre/code.html','/live'], ['/playnation_player_rankings/code.html','/rankings'],
     ['/playnation_dashboard_host/code.html','/dashboard'], ['/playnation_host_management_console/code.html','/host'],
     ['/playnation_tournament_detail/code.html','/tournaments'],
@@ -460,6 +838,8 @@ export function createApplication(options = {}) {
         if (contactHandled) return;
         const tournamentHandled = await handleTournamentRoute(req, res, { db, pathname: url.pathname, searchParams: url.searchParams, readBody, getUser: requireUser, getOptionalUser, rateLimit: tournamentRateLimit, json });
         if (tournamentHandled) return;
+        const liveMatchHandled = await handleLiveMatchRoute(req, res, { db, pathname: url.pathname, searchParams: url.searchParams, readBody, getUser: requireUser, getOptionalUser, rateLimit: tournamentRateLimit, json });
+        if (liveMatchHandled) return;
         const handled = await authRoute(req, res, url.pathname);
         if (!handled) return json(res, 404, { error: 'API route not found.' });
         return;
@@ -473,7 +853,7 @@ export function createApplication(options = {}) {
         res.writeHead(301, { Location: redirectTo, 'Cache-Control': 'no-store' });
         return res.end();
       }
-      if (/^\/playnation_all_in_one_app\/components\/[a-z0-9._-]+\.(?:css|js)$/i.test(pathname)) {
+      if (/^\/playnation_all_in_one_app\/components\/[a-z0-9._-]+\.(?:css|js|webp)$/i.test(pathname)) {
         const asset = resolve(settings.siteRoot, `.${normalize(pathname).replaceAll('/', sep)}`);
         if (asset === settings.siteRoot || !asset.startsWith(settings.siteRoot + sep)) return json(res, 403, { error: 'Forbidden.' });
         if (!existsSync(asset) || !statSync(asset).isFile()) return json(res, 404, { error: 'Asset not found.' });

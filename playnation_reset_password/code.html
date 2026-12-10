@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reset Password | PlayNation</title>
+  <meta name="description" content="Securely reset your PlayNation account password.">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/playnation_all_in_one_app/components/baseline.css">
+  <script type="module" src="/playnation_all_in_one_app/components/playnation-shell.js"></script>
+  <style>
+    body{margin:0;background:#f4f4f4;color:#0f2f63;font-family:Onest,sans-serif}.auth-main{min-height:65vh;display:grid;place-items:center;padding:3rem 1rem}.auth-card{width:min(100%,30rem);padding:clamp(1.25rem,5vw,2.5rem);border:1px solid #d9e1ef;border-radius:1.5rem;background:white;box-shadow:0 1.5rem 4rem #0f2f6314}.auth-card h1{margin:0 0 .75rem;font-size:clamp(1.7rem,4vw,2.2rem)}.auth-card p{color:#526887;line-height:1.6}.auth-form{display:grid;gap:1rem;margin-top:1.5rem}.auth-form label{display:grid;gap:.4rem;font-weight:600}.auth-form input{min-height:2.8rem;padding:.65rem .85rem;border:1px solid #b9c8df;border-radius:.75rem;font:inherit;color:#0f2f63}.auth-form button{min-height:2.9rem;border:0;border-radius:999px;background:#c2e029;color:#0f2f63;font:inherit;font-weight:700;cursor:pointer}.auth-form button:focus-visible,.auth-form input:focus-visible{outline:3px solid #2563c9;outline-offset:3px}.auth-form button:disabled{opacity:.65;cursor:wait}.auth-message{min-height:1.5rem;padding:.7rem .85rem;border-radius:.75rem;background:#f4f4f4}.auth-message[data-kind=error]{background:#fff0f0;color:#8b1e24}.auth-link{display:inline-block;margin-top:1rem;color:#0f2f63;font-weight:600}
+  </style>
+</head>
+<body>
+  <div id="pn-shell"></div>
+  <main class="auth-main"><section class="auth-card" aria-labelledby="reset-title">
+    <p>PLAYNATION ACCOUNT</p><h1 id="reset-title">Reset your password</h1>
+    <p>Choose a new password for your account. Reset links expire after 20 minutes and work once.</p>
+    <div id="reset-message" class="auth-message" role="status" aria-live="polite"></div>
+    <form id="reset-form" class="auth-form">
+      <label>Reset token<input id="reset-token" name="token" autocomplete="one-time-code" required></label>
+      <label>New password<input id="new-password" name="newPassword" type="password" autocomplete="new-password" minlength="8" required></label>
+      <label>Confirm new password<input id="confirm-password" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" required></label>
+      <button id="reset-submit" type="submit">Update password</button>
+    </form>
+    <a class="auth-link" href="/login">Back to sign in</a>
+  </section></main>
+  <div id="pn-footer-mount"></div>
+  <script type="module">
+    const tokenInput=document.getElementById('reset-token');
+    tokenInput.value=new URLSearchParams(location.search).get('token')||'';
+    const form=document.getElementById('reset-form');
+    const message=document.getElementById('reset-message');
+    form.addEventListener('submit',async event=>{
+      event.preventDefault();
+      const button=document.getElementById('reset-submit');
+      const password=document.getElementById('new-password').value;
+      const confirmPassword=document.getElementById('confirm-password').value;
+      message.dataset.kind='info';
+      if(password!==confirmPassword){message.textContent='Passwords do not match.';message.dataset.kind='error';return;}
+      button.disabled=true;button.textContent='Updating…';
+      try{
+        const response=await fetch('/api/auth/reset-password',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({token:tokenInput.value,newPassword:password,confirmPassword})});
+        const data=await response.json().catch(()=>({}));
+        if(!response.ok)throw new Error(data.error?.message||data.error||'Password reset failed.');
+        form.reset();message.textContent=data.message||'Password updated. Sign in with your new password.';
+      }catch(error){message.textContent=error instanceof TypeError?'Server unreachable. Check your connection and try again.':error.message;message.dataset.kind='error';}
+      finally{button.disabled=false;button.textContent='Update password';}
+    });
+  </script>
+</body>
+</html>

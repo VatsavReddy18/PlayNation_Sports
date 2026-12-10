@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Phone Sign In | PlayNation</title>
+  <meta name="description" content="Sign in or create a PlayNation account using secure phone verification.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/playnation_all_in_one_app/components/baseline.css">
+  <script type="module" src="/playnation_all_in_one_app/components/playnation-shell.js"></script>
+  <style>
+    body { margin: 0; min-height: 100vh; background: #f4f4f4; color: #0f2f63; font-family: Onest, sans-serif; }
+    .pn-phone-main { min-height: 68vh; display: grid; place-items: center; padding: 3rem 1rem; }
+    .pn-phone-card { width: min(100%, 31rem); padding: clamp(1.25rem, 5vw, 2.5rem); border: 1px solid #d9e1ef; border-radius: 1.5rem; background: #fff; box-shadow: 0 1.5rem 4rem #0f2f6314; }
+    .pn-phone-card h1 { margin: 0 0 .5rem; font-size: clamp(1.7rem, 4vw, 2.25rem); }
+    .pn-phone-card p { color: #526887; line-height: 1.6; }
+    .pn-phone-form { display: grid; gap: 1rem; margin-top: 1.5rem; }
+    .pn-phone-form label { display: grid; gap: .4rem; font-weight: 600; }
+    .pn-phone-form input, .pn-phone-form select { min-height: 2.8rem; padding: .65rem .85rem; border: 1px solid #b9c8df; border-radius: .75rem; background: #fff; color: #0f2f63; font: inherit; }
+    .pn-phone-form input:focus-visible, .pn-phone-form select:focus-visible, .pn-phone-form button:focus-visible, .pn-phone-back:focus-visible { outline: 3px solid #2563c9; outline-offset: 3px; }
+    .pn-phone-form button { min-height: 2.9rem; border: 0; border-radius: 999px; background: #c2e029; color: #0f2f63; font: inherit; font-weight: 700; cursor: pointer; }
+    .pn-phone-form button:disabled { opacity: .65; cursor: wait; }
+    .pn-phone-message { min-height: 1.5rem; padding: .7rem .85rem; border-radius: .75rem; background: #f4f4f4; color: #0f2f63; }
+    .pn-phone-message[data-kind="error"] { background: #fff0f0; color: #8b1e24; }
+    .pn-phone-back { display: inline-block; margin-top: 1.25rem; color: #0f2f63; font-weight: 600; }
+    .pn-phone-terms { display: flex !important; grid-template-columns: auto 1fr; align-items: start; gap: .65rem !important; font-weight: 400 !important; }
+    .pn-phone-terms input { min-height: auto; margin-top: .25rem; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <div id="pn-shell"></div>
+  <main class="pn-phone-main">
+    <section class="pn-phone-card" aria-labelledby="phone-title">
+      <p class="pn-phone-eyebrow">PLAYNATION ACCOUNT</p>
+      <h1 id="phone-title">Continue with your phone</h1>
+      <p id="phone-intro">We’ll send a one-time code to verify your number. Your account stays protected by PlayNation’s secure session.</p>
+      <div id="phone-message" class="pn-phone-message" role="status" aria-live="polite"></div>
+      <form id="phone-send-form" class="pn-phone-form">
+        <label id="name-wrap" hidden>Full name<input id="phone-name" autocomplete="name" minlength="2" maxlength="100"></label>
+        <label>Country<select id="phone-country" required><option value="IN">India (+91)</option><option value="US">United States (+1)</option></select></label>
+        <label>Phone number<input id="phone-number" type="tel" autocomplete="tel" inputmode="tel" placeholder="98765 43210" required></label>
+        <label id="role-wrap" hidden>Account type<select id="phone-role"><option value="player">Player</option><option value="host">Host or Organizer</option></select></label>
+        <label id="terms-wrap" class="pn-phone-terms" hidden><input id="phone-terms" type="checkbox"><span>I accept the PlayNation terms.</span></label>
+        <button id="phone-send" type="submit">Send verification code</button>
+      </form>
+      <form id="phone-verify-form" class="pn-phone-form" hidden>
+        <label>Verification code<input id="phone-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{4,10}" minlength="4" maxlength="10" required></label>
+        <button id="phone-verify" type="submit">Verify and continue</button>
+        <button id="phone-resend" type="button" disabled>Resend code in 60s</button>
+      </form>
+      <a class="pn-phone-back" href="/login">Back to email sign in</a>
+    </section>
+  </main>
+  <div id="pn-footer-mount"></div>
+  <script type="module">
+    const params = new URLSearchParams(location.search);
+    const mode = ['signup', 'link'].includes(params.get('mode')) ? params.get('mode') : 'login';
+    const message = document.getElementById('phone-message');
+    const sendForm = document.getElementById('phone-send-form');
+    const verifyForm = document.getElementById('phone-verify-form');
+    let challengeId = '';
+    let resendTimer = null;
+    const showMessage = (text, kind = 'info') => { message.textContent = text; message.dataset.kind = kind; };
+    if (mode === 'signup') {
+      document.getElementById('phone-title').textContent = 'Create an account with your phone';
+      document.getElementById('phone-intro').textContent = 'Verify your number to create a Player or Host account. You’ll finish any remaining profile details after verification.';
+      document.getElementById('name-wrap').hidden = false;
+      document.getElementById('name-wrap').querySelector('input').required = true;
+      document.getElementById('role-wrap').hidden = false;
+      document.getElementById('terms-wrap').hidden = false;
+      document.getElementById('phone-terms').required = true;
+    }
+    if (mode === 'link') {
+      document.getElementById('phone-title').textContent = 'Link a verified phone';
+      document.getElementById('phone-intro').textContent = 'Verify that you own this number to add it as a sign-in method on your PlayNation account.';
+      document.querySelector('.pn-phone-back').href = '/profile';
+      document.querySelector('.pn-phone-back').textContent = 'Back to account security';
+    }
+    function startCooldown(seconds) {
+      const button = document.getElementById('phone-resend');
+      clearInterval(resendTimer);
+      let remaining = seconds;
+      button.disabled = true;
+      button.textContent = `Resend code in ${remaining}s`;
+      resendTimer = setInterval(() => {
+        remaining -= 1;
+        if (remaining <= 0) {
+          clearInterval(resendTimer);
+          button.disabled = false;
+          button.textContent = 'Resend verification code';
+        } else button.textContent = `Resend code in ${remaining}s`;
+      }, 1000);
+    }
+    async function sendCode() {
+      const button = document.getElementById('phone-send');
+      button.disabled = true;
+      button.textContent = 'Sending code…';
+      try {
+        const response = await fetch(mode === 'link' ? '/api/auth/accounts/link/start' : '/api/auth/phone/send-otp', {
+          method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            phone: document.getElementById('phone-number').value,
+            country: document.getElementById('phone-country').value,
+            purpose: mode === 'signup' ? 'signup' : mode === 'link' ? 'link' : 'login',
+            fullName: document.getElementById('phone-name').value,
+            role: document.getElementById('phone-role').value,
+            termsAccepted: document.getElementById('phone-terms').checked
+          })
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error?.message || data.error || 'Could not send a verification code.');
+        challengeId = data.challengeId;
+        sendForm.hidden = true;
+        verifyForm.hidden = false;
+        document.getElementById('phone-code').focus();
+        showMessage(data.message || 'If eligible, a verification code has been sent.');
+        startCooldown(data.resendAfter || 60);
+      } catch (error) {
+        showMessage(error instanceof TypeError ? 'Server unreachable. Check your connection and try again.' : error.message, 'error');
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Send verification code';
+      }
+    }
+    sendForm.addEventListener('submit', event => { event.preventDefault(); sendCode(); });
+    document.getElementById('phone-resend').addEventListener('click', sendCode);
+    verifyForm.addEventListener('submit', async event => {
+      event.preventDefault();
+      const button = document.getElementById('phone-verify');
+      button.disabled = true;
+      button.textContent = 'Verifying…';
+      try {
+        const response = await fetch('/api/auth/phone/verify-otp', {
+          method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ challengeId, code: document.getElementById('phone-code').value })
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error?.message || data.error || 'Phone verification failed.');
+        if (mode === 'link') { location.assign('/profile?linked=phone'); return; }
+        sessionStorage.setItem('pn-skip-loader', '1');
+        const next = params.get('next');
+        const destination = next && next.startsWith('/') && !next.startsWith('//') ? next : data.redirectTo;
+        location.assign(destination || '/discover');
+      } catch (error) {
+        showMessage(error instanceof TypeError ? 'Server unreachable. Check your connection and try again.' : error.message, 'error');
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Verify and continue';
+      }
+    });
+  </script>
+</body>
+</html>

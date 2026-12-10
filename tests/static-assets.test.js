@@ -27,9 +27,9 @@ describe('all served HTML pages load their local assets', () => {
       const page = await request(app.server).get(route);
       expect([200,404]).toContain(page.status);
       expect(page.headers['content-type']).toMatch(/text\/html/);
-      const refs = [...page.text.matchAll(/<(?:script)[^>]*src=["']([^"']+)["'][^>]*>|<link[^>]*rel=["']stylesheet["'][^>]*href=["']([^"']+)["'][^>]*>/gi)];
+      const refs = [...page.text.matchAll(/<(?:script)[^>]*src=["']([^"']+)["'][^>]*>|<link[^>]*rel=["']stylesheet["'][^>]*href=["']([^"']+)["'][^>]*>|<img[^>]*src=["']([^"']+)["'][^>]*>/gi)];
       for (const match of refs) {
-        const ref = match[1] || match[2];
+        const ref = match[1] || match[2] || match[3];
         if (ref.startsWith('/') && !ref.startsWith('//')) assets.set(ref, 'page reference');
       }
     }
@@ -43,6 +43,10 @@ describe('all served HTML pages load their local assets', () => {
       const response = await request(app.server).get(assetPath);
       expect(response.status).toBe(200);
       if (assetPath.endsWith('.css')) expect(response.headers['content-type']).toMatch(/text\/css/);
+      if (assetPath.endsWith('.webp')) {
+        expect(response.headers['content-type']).toMatch(/image\/webp/);
+        expect(response.body.length).toBeGreaterThan(10_000);
+      }
       if (assetPath.endsWith('.js')) {
         expect(response.headers['content-type']).toMatch(/javascript/);
         const sourcePath = new URL(`.${assetPath}`, projectRoot);
@@ -55,5 +59,5 @@ describe('all served HTML pages load their local assets', () => {
         }
       }
     }
-  });
+  }, 15_000);
 });
