@@ -52,7 +52,17 @@ test('home page links have real targets and internal routes return 200', async (
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/');
   await expect(page.locator('.baseline-main')).toBeVisible();
-  await page.screenshot({ path: join(screenshotDirectory, 'home-desktop.png'), fullPage: true });
+  await page.waitForFunction(() => document.documentElement.classList.contains('baseline-ready') && !document.querySelector('[data-loader]'));
+  await page.evaluate(async () => {
+    for (const element of document.querySelectorAll('.baseline-main [data-inview]')) {
+      element.scrollIntoView({ block: 'center' });
+      await new Promise(requestAnimationFrame);
+    }
+    window.scrollTo(0, 0);
+  });
+  await page.waitForFunction(() => [...document.querySelectorAll('.baseline-main [data-inview]')].every(element => element.classList.contains('is-visible')));
+  await expect(page.locator('#hero-title')).toBeVisible();
+  await page.screenshot({ path: join(screenshotDirectory, 'home-desktop.png'), fullPage: true, animations: 'disabled' });
   const hrefs = new Set(await page.locator('a[href]').evaluateAll(links => links.map(link => link.getAttribute('href'))));
   await page.getByRole('button', { name: 'Open menu' }).click();
   const menuHrefs = await page.locator('#pn-menu-layer a[href]').evaluateAll(links => links.map(link => link.getAttribute('href')));
@@ -87,6 +97,11 @@ test('rankings and courts layouts remain usable at all requested widths', async 
       await expect(page.locator('.pn-brand-name')).toBeVisible();
       await expect(page.locator('.pn-menu-toggle')).toBeVisible();
       await expect(page.locator('main h1')).toBeVisible();
+      const login = page.locator('#pn-header .pn-auth a[href="/login"]');
+      await expect(login).toBeVisible();
+      const loginStyles = await login.evaluate(element => ({ color: getComputedStyle(element).color, background: getComputedStyle(element).backgroundColor }));
+      expect(loginStyles.color).toBe('rgb(255, 255, 255)');
+      expect(loginStyles.background).toBe('rgba(0, 0, 0, 0)');
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
       expect(overflow).toBe(false);
     }

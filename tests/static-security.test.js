@@ -5,7 +5,7 @@ import request from 'supertest';
 import { createApplication } from '../server.mjs';
 
 const protectedPaths = [
-  ['/.env', '.env', 'DATABASE_URL'],
+  ['/.env', '.env.example', 'PLAYNATION_DB_FILE'],
   ['/.env.example', '.env.example', 'TOURNAMENT_MAX_FEE_INR_MINOR'],
   ['/server.mjs', 'server.mjs', 'DatabaseSync'],
   ['/package.json', 'package.json', '"scripts"'],
@@ -42,11 +42,8 @@ describe('protected project files are not served', () => {
     expect([403, 404]).toContain(response.status);
     const body = response.text || '';
     expect(body).not.toContain(marker);
-    try {
-      const realContent = await readFile(source);
-      expect(body).not.toBe(realContent.toString('utf8'));
-    } catch {
-      expect(body).not.toContain('SQLite format 3');
-    }
+    const realContent = await readFile(source, 'utf8');
+    expect(realContent).toContain(marker);
+    expect(body).not.toBe(realContent);
   });
 });

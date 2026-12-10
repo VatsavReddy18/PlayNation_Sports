@@ -92,7 +92,8 @@ describe('PlayNation authentication pages and flow', () => {
 
   test('all clean app routes serve their page, including tournament details', async () => {
     const routes = ['/', '/app', '/login', '/signup', '/discover', '/tournaments/test-event', '/live', '/rankings', '/dashboard', '/host', '/profile', '/host/register'];
-    for (const route of routes) expect((await request(app.server).get(route)).status).toBe(200);
+    const responses = await Promise.all(routes.map(route => request(app.server).get(route)));
+    for (const response of responses) expect(response.status).toBe(200);
   });
 
   test('rankings route uses the shared shell and accessible demo page', async () => {

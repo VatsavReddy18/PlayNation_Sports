@@ -26,10 +26,10 @@ test.afterEach(async ({ page }, testInfo) => {
   });
   const unexpectedNetworkFailures = result.failedRequests.filter(entry => entry.includes('127.0.0.1:3137') && !entry.includes('net::ERR_ABORTED'));
   console.log(`Expected auth/validation HTTP responses logged by Chromium: ${JSON.stringify(expectedConsoleResponses)}`);
-  expect(result.pageErrors, 'uncaught browser JavaScript errors').toEqual([]);
-  expect(unexpectedConsoleErrors, 'unexpected browser console errors').toEqual([]);
-  expect(unexpectedNetworkFailures, 'unexpected failed same-origin network requests').toEqual([]);
-  expect(unexpectedHttpErrors, 'unexpected non-success responses').toEqual([]);
+  expect(result.pageErrors).toEqual([]);
+  expect(unexpectedConsoleErrors).toEqual([]);
+  expect(unexpectedNetworkFailures).toEqual([]);
+  expect(unexpectedHttpErrors).toEqual([]);
 });
 
 test('player signup, profile save, logout, and login with next use the actual forms', async ({ page }) => {
@@ -98,7 +98,7 @@ test('host signup preselects Host, host upgrade and mode switching work', async 
       await expect(nav).toBeHidden();
     }
     const headerWidth = await page.locator('#pn-header').evaluate(element => ({ scroll: element.scrollWidth, client: element.clientWidth }));
-    expect(headerWidth.scroll, `header must not overflow at ${width}px`).toBeLessThanOrEqual(headerWidth.client);
+    expect(headerWidth.scroll).toBeLessThanOrEqual(headerWidth.client);
     if (width < 1024) await expect(page.locator('.pn-profile-first-name')).toBeHidden();
     else await expect(page.locator('.pn-profile-first-name')).toBeVisible();
     console.log(`header viewport ${width}px: nav=${width >= 1024 ? 'visible' : 'collapsed'}, hamburger=visible, overflow=${headerWidth.scroll > headerWidth.client}`);
